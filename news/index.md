@@ -1,5 +1,81 @@
 # Changelog
 
+## tna 1.5.17
+
+- [`centralities()`](https://sonsoles.me/tna/reference/centralities.md)
+  warns (class `tna_warning_diffusion`) when `Diffusion` does not vary
+  across the states and is therefore `NaN`, as in a relative model with
+  `loops = TRUE`.
+  [`estimate_cs()`](https://sonsoles.me/tna/reference/estimate_centrality_stability.md)
+  and
+  [`permutation_test()`](https://sonsoles.me/tna/reference/permutation_test.md)
+  warn once for the observed networks, not for every resample. The
+  values are unchanged.
+
+## tna 1.5.16
+
+- New tutorial: *Transition network analysis of nested data with the tna
+  R package*, on vibe-coding sessions nested in projects (data read from
+  their Zenodo record): bootstrap, centrality stability, split-half
+  reliability, permutation tests and the mosaic test with and without
+  `actor`. PDF and Zenodo DOI as for the other tutorials.
+- The “Nested data” box of the five tutorials links to it.
+
+## tna 1.5.15
+
+- The README example follows the main workflow:
+  [`prepare_data()`](https://sonsoles.me/tna/reference/prepare_data.md),
+  [`tna()`](https://sonsoles.me/tna/reference/build_model.md),
+  [`bootstrap()`](https://sonsoles.me/tna/reference/bootstrap.md),
+  [`centralities()`](https://sonsoles.me/tna/reference/centralities.md)
+  and
+  [`estimate_cs()`](https://sonsoles.me/tna/reference/estimate_centrality_stability.md),
+  [`communities()`](https://sonsoles.me/tna/reference/communities.md)
+  and [`cliques()`](https://sonsoles.me/tna/reference/cliques.md), then
+  [`group_model()`](https://sonsoles.me/tna/reference/group_model.md),
+  [`permutation_test()`](https://sonsoles.me/tna/reference/permutation_test.md)
+  and `plot_mosaic(actor = )` for nested data.
+
+## tna 1.5.14
+
+- The README’s Resources section is reorganised: the five tutorials with
+  their PDF and DOI, the vignettes, the book chapters as references,
+  Dynalytics and related R packages, and the ways to run TNA without
+  code (CarmNote TNA, the Shiny app, JTNA).
+
+## tna 1.5.13
+
+- The tutorials cite the concept DOI of their Zenodo record, which
+  always resolves to the newest version, and their resources end with a
+  “TNA without code” box on CarmNote TNA and JTNA.
+
+## tna 1.5.12
+
+- [`plot_mosaic()`](https://sonsoles.me/tna/reference/plot_mosaic.md) of
+  `group_tna` and `tna_data` objects gains `actor`, for sequences nested
+  in actors (sessions in students, students in teams). The counts are
+  then taken actor by actor, each residual is divided by the square root
+  of its design effect, and the subtitle reports the Rao-Scott test (Rao
+  & Scott, 1984), as in Nestimate’s `mosaic_analysis(nested = TRUE)`.
+  Without `actor` the plot is unchanged.
+- New
+  [`mosaic_test()`](https://sonsoles.me/tna/reference/mosaic_test.md)
+  returns the tests behind a mosaic as a data frame, one row per test
+  (or per cell with `level = "cells"`): Pearson’s chi-square next to
+  four tests for sequences nested in actors (Rao-Scott, Donner-Klar,
+  Cochran-Mantel-Haenszel with actors as strata, and a GEE Wald test),
+  ported from Nestimate. A test that cannot run on the design gives a
+  row with the reason in `note`.
+- The `row` and `col` columns of the data of a
+  [`plot_mosaic()`](https://sonsoles.me/tna/reference/plot_mosaic.md)
+  plot now name each tile’s own group and state (they were in the wrong
+  order; the drawn plot was not affected).
+- Five tutorials are website articles, under “Tutorials”, each with a
+  PDF and a DOI: a comprehensive tutorial, data preparation, model
+  comparison, group analysis, and clustering. “Resources” lists them
+  with their references, and the article pages carry Google Scholar
+  tags.
+
 ## tna 1.5.11
 
 - No change to the package code. The equivalence tests
