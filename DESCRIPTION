@@ -1,6 +1,6 @@
 Package: tna
 Title: Transition Network Analysis (TNA)
-Version: 1.5.17
+Version: 1.6.0
 Authors@R: c(
     person("Mohammed", "Saqr", role = "aut"),
     person("Santtu", "Tikka", role = "aut"),
@@ -30,15 +30,20 @@ Imports:
     graphics,
     grid,
     igraph,
+    parallel,
     RColorBrewer,
     rlang (>= 1.0.0),
     stats,
     tibble,
     tidyr,
-    tidyselect
+    tidyselect,
+    utils
 Suggests:
+    brglm2,
+    glmmTMB (>= 1.1.9),
     gt,
     knitr,
+    nnet,
     pracma,
     rmarkdown,
     seqHMM,

@@ -111,6 +111,40 @@ check_not_scaled_group <- function(x, what) {
   )
 }
 
+#' Check that a Suggested Package is Installed
+#'
+#' @param package The name of the package.
+#' @param what A `character` string, what needs the package for the message.
+#' @param version The oldest version that can be used.
+#' @noRd
+check_package <- function(package, what, version = NULL) {
+  suffix <- ifelse_(
+    is.null(version),
+    "",
+    paste0(" (version ", version, " or later)")
+  )
+  what <- cli::format_inline(what)
+  stopifnot_(
+    has_package(package, version),
+    c(
+      "{what} needs the {.pkg {package}} package{suffix}.",
+      `i` = "Please install it with
+             {.code install.packages(\"{package}\")}."
+    ),
+    class = "tna_error_package",
+    call = rlang::caller_env()
+  )
+}
+
+#' Is a Package Installed?
+#'
+#' @inheritParams check_package
+#' @noRd
+has_package <- function(package, version = NULL) {
+  requireNamespace(package, quietly = TRUE) &&
+    (is.null(version) || utils::packageVersion(package) >= version)
+}
+
 #' Check that `x` contains valid centrality measures
 #'
 #' @param x An \R object expected to be a `character` vector.
