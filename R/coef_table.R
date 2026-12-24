@@ -236,6 +236,7 @@ coef_table <- function(
     style = style,
     significant = significant,
     tested = tested_rows,
+    headings = ct_headings(x$fits, names(tested_rows)),
     blocks = parts$blocks,
     model = parts$model,
     scale = parts$scale,
@@ -743,6 +744,33 @@ ct_html <- function(x, title = NULL) {
   )
 }
 
+#' The heading of each term's table: a level of a categorical covariate names
+#' the level it is compared with. A term keeps its own name when the states do
+#' not share that level.
+#' @noRd
+ct_headings <- function(fits, terms) {
+  labels <- unlist(lapply(unname(fits), function(f) {
+    unlist(unname(Map(
+      function(covariate, levels) {
+        stats::setNames(
+          sprintf("%s: %s (against %s)", covariate, levels[-1L], levels[1L]),
+          paste0(covariate, levels[-1L])
+        )
+      },
+      names(f$xlevels),
+      f$xlevels
+    )))
+  }))
+  vapply(
+    stats::setNames(nm = terms),
+    function(term) {
+      label <- unique(unname(labels[names(labels) == term]))
+      if (length(label) == 1L) label else term
+    },
+    character(1L)
+  )
+}
+
 #' Style "bars": the rows under a heading per origin state, a bar per estimate,
 #' one table per term.
 #' @noRd
@@ -782,10 +810,11 @@ ct_bars_html <- function(x) {
     } else {
       ""
     }
-    heading <- sprintf("<caption>%s</caption>", ct_escape(g))
+    heading <- ct_escape(attr(x, "headings")[[g]])
     if (!nrow(k)) {
-      return(paste0("<p class=\"caption\">", ct_escape(g), "</p>", count))
+      return(paste0("<p class=\"caption\">", heading, "</p>", count))
     }
+    heading <- sprintf("<caption>%s</caption>", heading)
     size <- abs(k$estimate) / max(abs(k$estimate), na.rm = TRUE)
     width <- ifelse(is.finite(size), pmax(1, round(60 * size)), 0)
     below <- !is.na(k$estimate) & k$estimate < 0

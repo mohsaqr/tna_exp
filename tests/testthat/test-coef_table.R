@@ -170,3 +170,12 @@ test_that("a mixed model has a table and changes its baseline", {
   )
   expect_equal(both$estimate.x, -both$estimate.y)
 })
+
+test_that("the heading of a categorical covariate names the level it is compared with", {
+  row <- function(...) list(xlevels = list(group = c(...)))
+  terms <- c("grouplow", "progress")
+  expect_identical(ct_headings(list(row("high", "low"), row("high", "low")), terms),
+                   c(grouplow = "group: low (against high)", progress = "progress"))
+  # states that compare the same level with different ones keep the name of the term
+  expect_identical(ct_headings(list(row("high", "low"), row("a", "low")), "grouplow"), c(grouplow = "grouplow"))
+})
