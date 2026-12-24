@@ -65,6 +65,21 @@ reference:
     - simulate.tna
     - simulate.group_tna
 
+  - title: Transition regression
+    desc: Relate the transitions between states to covariates.
+    contents:
+    - transition_regression
+    - transition_effects
+    - predicted_network
+    - transition_curve
+    - coef_table
+    - transition_cv
+    - effects_agreement
+    - transition_data
+    - transition_scope
+    - simulate.tna_transition_regression
+    - logLik.tna_transition_regression
+
   - title: Centralities
     contents:
     - centralities

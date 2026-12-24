@@ -1,3 +1,30 @@
+# tna 1.6.0
+
+* `transition_regression()` relates the transitions of a model to covariates,
+  such as achievement or the progress of a session, with one multinomial logit
+  per origin state. The models of `tna()`, `ftna()` and `group_model()` built
+  from `prepare_data()` keep the covariates; others are joined with
+  `covariate_data` and `by`. States where maximum likelihood has no finite
+  estimate are fitted with a penalty, `estimator = "firth"` gives bias
+  reduction, and `mixed = TRUE` fits random intercepts for actors and their
+  units. The fits need the packages nnet, brglm2 (`"firth"`) and glmmTMB
+  (`mixed = TRUE`), which are suggested.
+* `transition_effects()` gives the difference in the probability of every
+  transition between two values of a covariate, with intervals from resampling
+  actors, and draws the change as a network, bars or a dumbbell plot.
+  `transition_curve()` gives the probabilities along a numeric covariate, and
+  `predicted_network()` the model expected at a value of a covariate, as a `tna`
+  or a `group_tna` object.
+* `coef_table()` tabulates the coefficients with standard errors, intervals,
+  odds ratios and p-values, for the console, a document or a figure.
+* `transition_cv()` compares models on held-out actors, `effects_agreement()`
+  compares two tables of effects, and the fitted models have `simulate()`,
+  `summary()`, `coef()`, `logLik()` and `nobs()` methods, so `AIC()`, `BIC()`
+  and `update()` work.
+* `transition_data()` returns the transitions of a model with their covariates,
+  one row per transition, and `transition_scope()` counts the transitions inside
+  a unit, such as a message, and between units.
+
 # tna 1.5.17
 
 * `centralities()` warns (class `tna_warning_diffusion`) when `Diffusion` does
