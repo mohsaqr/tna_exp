@@ -1,7 +1,7 @@
 # Mixed transition regression: the multinomial logit of each origin state with
 # random intercepts for the nesting of transitions in sequences in actors.
 
-#' The engine of transition_regression(mixed = TRUE). For each origin state the
+#' The engine of rtna(mixed = TRUE). For each origin state the
 #' counts of sequence s moving to next state j are given a Poisson model with
 #' the linear predictor of a baseline-category logit: log E[n_sj] = gamma_s +
 #' alpha_j + beta_j' z_s + a_uj + b_vj, with an intercept gamma_s per sequence,
@@ -408,7 +408,7 @@ tm_fit_row <- function(
   )
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 summary.tna_transition_mixed <- function(object, ...) {
   rows <- lapply(names(object$fits), function(s) {
@@ -447,7 +447,7 @@ summary.tna_transition_mixed <- function(object, ...) {
   out
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 print.tna_transition_mixed <- function(x, ...) {
   fitted <- vapply(x$fits, function(f) !is.null(f$beta), logical(1))

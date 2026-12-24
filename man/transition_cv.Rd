@@ -7,7 +7,7 @@
 transition_cv(..., folds = 10L, iter = 2000L, level = 0.95, epsilon = 1e-06)
 }
 \arguments{
-\item{...}{Two or more fitted models from \code{\link[=transition_regression]{transition_regression()}}, with or
+\item{...}{Two or more fitted models from \code{\link[=rtna]{rtna()}}, with or
 without \code{mixed = TRUE}, of the same transitions and with the same \code{actor}.
 Named arguments name the models in the result. The first model is the one
 that the others are compared with.}
@@ -95,8 +95,8 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-plain <- transition_regression(model, actor = "Group")
-timed <- transition_regression(model, covariates = "progress", actor = "Group")
+plain <- rtna(model, actor = "Group")
+timed <- rtna(model, covariates = "progress", actor = "Group")
 set.seed(1)
 # Does progress help to predict the transitions of new groups?
 transition_cv(plain, timed, folds = 3, iter = 200)
@@ -109,7 +109,7 @@ or phylogenetic structure. \emph{Ecography}, 40(8), 913-929.
 \doi{10.1111/ecog.02881}
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to fit the models, and
+\code{\link[=rtna]{rtna()}} to fit the models, and
 \link[=logLik.tna_transition_regression]{logLik()} for \code{AIC()} and \code{BIC()}.
 
 Other regression:
@@ -121,7 +121,7 @@ Other regression:
 \code{\link[=transition_curve]{transition_curve()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

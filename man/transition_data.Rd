@@ -55,7 +55,7 @@ among the sessions of its unit, divided by their number.
 \code{transition_data()} turns a transition network model into a table with one
 row per observed transition: the state it leaves, the state it enters, the
 covariates of its sequence, and its position in the sequence. This is the
-table that \code{\link[=transition_regression]{transition_regression()}} fits, and it is returned so that the
+table that \code{\link[=rtna]{rtna()}} fits, and it is returned so that the
 data the regression sees can be inspected, changed, or used elsewhere.
 }
 \details{
@@ -96,7 +96,7 @@ head(transition_data(model))
 
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to fit the table.
+\code{\link[=rtna]{rtna()}} to fit the table.
 
 Other regression:
 \code{\link[=coef_table]{coef_table()}},
@@ -107,7 +107,7 @@ Other regression:
 \code{\link[=transition_curve]{transition_curve()}},
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

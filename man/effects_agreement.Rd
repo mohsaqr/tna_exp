@@ -73,7 +73,7 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+fit <- rtna(model, covariates = "Achiever", actor = "Group")
 # 20 resamples for speed
 set.seed(1)
 a <- transition_effects(fit, term = "Achiever", iter = 20)
@@ -95,7 +95,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

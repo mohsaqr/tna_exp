@@ -68,7 +68,7 @@ reference:
   - title: Transition regression
     desc: Relate the transitions between states to covariates.
     contents:
-    - transition_regression
+    - rtna
     - transition_effects
     - predicted_network
     - transition_curve

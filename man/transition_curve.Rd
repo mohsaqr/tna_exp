@@ -25,7 +25,7 @@ transition_curve(x, term, at = NULL, iter = 200, level = 0.95, cores = 1L)
 )
 }
 \arguments{
-\item{x}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}. With \code{mixed = TRUE},
+\item{x}{A fitted model from \code{\link[=rtna]{rtna()}}. With \code{mixed = TRUE},
 the probabilities are those of a typical actor and unit, and the intervals
 come from draws of the fixed effects, so \code{cores} is not used. For the
 \code{print()} and \code{plot()} methods, a curve from \code{transition_curve()}, or its
@@ -99,7 +99,7 @@ at the smallest and at the largest value of \code{at}), \code{change} (\code{end
 \description{
 \code{transition_curve()} gives the probability of every transition at several
 values of a numeric covariate, such as the progress of a session, as a
-\code{\link[=transition_regression]{transition_regression()}} predicts it. The other covariates keep their
+\code{\link[=rtna]{rtna()}} predicts it. The other covariates keep their
 observed values. Each row of the result is one transition at one value, with
 an interval from the same resamples as those of \code{\link[=transition_effects]{transition_effects()}}.
 }
@@ -117,7 +117,7 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(model, covariates = "progress", actor = "Group")
+fit <- rtna(model, covariates = "progress", actor = "Group")
 set.seed(1)
 # 20 resamples for speed; use at least 200 in an analysis
 curve <- transition_curve(fit, term = "progress", iter = 20)
@@ -138,7 +138,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

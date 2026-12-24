@@ -83,7 +83,7 @@ transition_scope(
 
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to relate transitions to covariates.
+\code{\link[=rtna]{rtna()}} to relate transitions to covariates.
 
 Other regression:
 \code{\link[=coef_table]{coef_table()}},
@@ -95,6 +95,6 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}}
+\code{\link[=rtna]{rtna()}}
 }
 \concept{regression}

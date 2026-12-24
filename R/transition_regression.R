@@ -456,7 +456,7 @@ tr_marginal_matrix <- function(fits, trans, values = list()) {
 
 #' Model How the Transitions Between States Differ with Covariates
 #'
-#' `transition_regression()` relates the transitions of a transition network to
+#' `rtna()` relates the transitions of a transition network to
 #' covariates, such as the achievement of a student or the progress of a
 #' session. For every state it models which state comes next, given the
 #' covariates of the sequence at that point. The result is one model per origin
@@ -837,14 +837,14 @@ tr_marginal_matrix <- function(fits, trans, values = list()) {
 #' )
 #' model <- ftna(prepared)
 #' # Do high and low achievers move differently between the states?
-#' fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+#' fit <- rtna(model, covariates = "Achiever", actor = "Group")
 #' summary(fit)
 #'
 #' # The predicted transitions of high achievers
 #' predicted_network(fit, term = "Achiever", value = "High")
 #'
 #' # Progress split into differences between groups and changes within a group
-#' transition_regression(
+#' rtna(
 #'   model,
 #'   covariates = "progress",
 #'   actor = "Group",
@@ -861,7 +861,7 @@ tr_marginal_matrix <- function(fits, trans, values = list()) {
 #'     actor = "Actor",
 #'     time = "Time"
 #'   )
-#'   mixed <- transition_regression(
+#'   mixed <- rtna(
 #'     ftna(some_prepared),
 #'     covariates = "Achiever",
 #'     actor = "Group",
@@ -871,7 +871,7 @@ tr_marginal_matrix <- function(fits, trans, values = list()) {
 #' }
 #' }
 #'
-transition_regression <- function(
+rtna <- function(
   x,
   covariates = NULL,
   actor = NULL,
@@ -1034,7 +1034,7 @@ transition_regression <- function(
   )
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 print.tna_transition_regression <- function(x, ...) {
   s <- summary(x)
@@ -1141,7 +1141,7 @@ tr_penalised_rows <- function(x) {
 
 #' Extract the Likelihood and the Coefficients of a Transition Regression
 #'
-#' `logLik()` gives the log-likelihood of a fitted [transition_regression()],
+#' `logLik()` gives the log-likelihood of a fitted [rtna()],
 #' `nobs()` the number of transitions, and `coef()` the coefficients as a table.
 #' `AIC()` and `BIC()` use the first two.
 #'
@@ -1160,7 +1160,7 @@ tr_penalised_rows <- function(x) {
 #'
 #' @importFrom stats logLik nobs coef
 #' @family regression
-#' @param object A fitted model from [transition_regression()].
+#' @param object A fitted model from [rtna()].
 #' @param ... Not used.
 #'
 #' @return `logLik()` returns a `logLik` object with the attributes `df`, the
@@ -1193,7 +1193,7 @@ tr_penalised_rows <- function(x) {
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(model, covariates = "progress", actor = "Group")
+#' fit <- rtna(model, covariates = "progress", actor = "Group")
 #' logLik(fit)
 #' AIC(fit)
 #' head(coef(fit))
@@ -1269,7 +1269,7 @@ tr_coef <- function(fit) {
   stats::coef(fit)
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 summary.tna_transition_regression <- function(object, ...) {
   fits <- object$fits
@@ -1342,7 +1342,7 @@ summary.tna_transition_regression <- function(object, ...) {
   )
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 plot.tna_transition_regression <- function(x, term = NULL, value = NULL, ...) {
   nets <- predicted_network(x, term = term, value = value)
@@ -1366,7 +1366,7 @@ plot.tna_transition_regression <- function(x, term = NULL, value = NULL, ...) {
   invisible(x)
 }
 
-#' @rdname transition_regression
+#' @rdname rtna
 #' @export
 plot.tna_transition_mixed <- function(x, term = NULL, value = NULL, ...) {
   plot.tna_transition_regression(x, term = term, value = value, ...)
@@ -1374,7 +1374,7 @@ plot.tna_transition_mixed <- function(x, term = NULL, value = NULL, ...) {
 
 #' Predict the Transition Network at a Value of a Covariate
 #'
-#' `predicted_network()` returns the network that a [transition_regression()]
+#' `predicted_network()` returns the network that an [rtna()] model
 #' expects at a chosen value of a covariate, for example the network of students
 #' with high achievement. The result is a model like that of [tna()] and can be
 #' drawn and analyzed in the same way, except by methods that need the sequence
@@ -1394,7 +1394,7 @@ plot.tna_transition_mixed <- function(x, term = NULL, value = NULL, ...) {
 #'
 #' @export
 #' @family regression
-#' @param x A fitted model from [transition_regression()]. With `mixed = TRUE`,
+#' @param x A fitted model from [rtna()]. With `mixed = TRUE`,
 #'   the network is that of a typical actor and unit, whose random intercepts
 #'   are zero.
 #' @param term A `character` string, the covariate to set. The default `NULL`
@@ -1415,7 +1415,7 @@ plot.tna_transition_mixed <- function(x, term = NULL, value = NULL, ...) {
 #'   have the requested level, has a row of zeros and is listed in
 #'   `attr(x, "params")$unavailable_rows`.
 #'
-#' @seealso [transition_regression()] to fit the model, and
+#' @seealso [rtna()] to fit the model, and
 #'   [transition_effects()] for the differences between two values with
 #'   intervals.
 #'
@@ -1430,7 +1430,7 @@ plot.tna_transition_mixed <- function(x, term = NULL, value = NULL, ...) {
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+#' fit <- rtna(model, covariates = "Achiever", actor = "Group")
 #' # The expected network if every sequence came from a high achiever
 #' high <- predicted_network(fit, term = "Achiever", value = "High")
 #' high
@@ -1488,7 +1488,7 @@ tr_check_fit <- function(x) {
   if (!inherits(x, "tna_transition_regression")) {
     stop_(
       "{.arg x} must be a transition regression from
-       {.fn transition_regression}.",
+       {.fn rtna}.",
       class = "tna_error_input"
     )
   }

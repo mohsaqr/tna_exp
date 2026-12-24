@@ -25,7 +25,7 @@ coef_table(
 \method{plot}{tna_coef_table}(x, title = NULL, ...)
 }
 \arguments{
-\item{x}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}, with or without
+\item{x}{A fitted model from \code{\link[=rtna]{rtna()}}, with or without
 \code{mixed = TRUE}. For the methods, the table that \code{coef_table()} returns.}
 
 \item{intercept}{A \code{logical} value, whether to keep the intercepts. The
@@ -123,7 +123,7 @@ A model without covariates gives a table without rows, unless
 \code{tna_error_input}, and so does \code{plot()} of a table without rows.
 }
 \description{
-\code{coef_table()} puts the coefficients of a \code{\link[=transition_regression]{transition_regression()}} in one
+\code{coef_table()} puts the coefficients of an \code{\link[=rtna]{rtna()}} model in one
 table, with one row per coefficient and its standard error, confidence
 interval, odds ratio and p-value. The table prints in blocks, one per origin
 state, becomes a formatted table in an R Markdown or Quarto document, and can
@@ -197,7 +197,7 @@ prepared <- prepare_data(
 )
 model <- ftna(prepared)
 # Does the next state depend on the achievement of the student?
-fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+fit <- rtna(model, covariates = "Achiever", actor = "Group")
 # The first coefficients, against the first next state of the model
 head(as.data.frame(coef_table(fit)))
 
@@ -234,7 +234,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

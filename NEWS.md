@@ -1,6 +1,6 @@
 # tna 1.6.0
 
-* `transition_regression()` relates the transitions of a model to covariates,
+* `rtna()` relates the transitions of a model to covariates,
   such as achievement or the progress of a session, with one multinomial logit
   per origin state. The models of `tna()`, `ftna()` and `group_model()` built
   from `prepare_data()` keep the covariates; others are joined with

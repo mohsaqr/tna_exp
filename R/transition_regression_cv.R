@@ -29,7 +29,7 @@
 #'
 #' @export
 #' @family regression
-#' @param ... Two or more fitted models from [transition_regression()], with or
+#' @param ... Two or more fitted models from [rtna()], with or
 #'   without `mixed = TRUE`, of the same transitions and with the same `actor`.
 #'   Named arguments name the models in the result. The first model is the one
 #'   that the others are compared with.
@@ -71,7 +71,7 @@
 #' given, when one of them is not a transition regression, or when they do not
 #' share their transitions and `actor`.
 #'
-#' @seealso [transition_regression()] to fit the models, and
+#' @seealso [rtna()] to fit the models, and
 #'   [logLik()][logLik.tna_transition_regression] for `AIC()` and `BIC()`.
 #'
 #' @references Roberts, D. R., Bahn, V., Ciuti, S., et al. (2017).
@@ -86,8 +86,8 @@
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' plain <- transition_regression(model, actor = "Group")
-#' timed <- transition_regression(model, covariates = "progress", actor = "Group")
+#' plain <- rtna(model, actor = "Group")
+#' timed <- rtna(model, covariates = "progress", actor = "Group")
 #' set.seed(1)
 #' # Does progress help to predict the transitions of new groups?
 #' transition_cv(plain, timed, folds = 3, iter = 200)
@@ -195,7 +195,7 @@ tr_cv_check <- function(fits, folds, iter, level, epsilon) {
   ) {
     stop_(
       "Every model must be a transition regression
-       ({.fn transition_regression}).",
+       ({.fn rtna}).",
       class = "tna_error_input"
     )
   }

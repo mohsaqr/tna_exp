@@ -22,7 +22,7 @@
 \method{coef}{tna_transition_regression}(object, ...)
 }
 \arguments{
-\item{object}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}.}
+\item{object}{A fitted model from \code{\link[=rtna]{rtna()}}.}
 
 \item{...}{Not used.}
 }
@@ -49,7 +49,7 @@ intercept.
 }
 }
 \description{
-\code{logLik()} gives the log-likelihood of a fitted \code{\link[=transition_regression]{transition_regression()}},
+\code{logLik()} gives the log-likelihood of a fitted \code{\link[=rtna]{rtna()}},
 \code{nobs()} the number of transitions, and \code{coef()} the coefficients as a table.
 \code{AIC()} and \code{BIC()} use the first two.
 }
@@ -73,7 +73,7 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(model, covariates = "progress", actor = "Group")
+fit <- rtna(model, covariates = "progress", actor = "Group")
 logLik(fit)
 AIC(fit)
 head(coef(fit))
@@ -92,7 +92,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

@@ -2,7 +2,7 @@
 
 #' Simulate Sequences from a Transition Regression
 #'
-#' `simulate()` draws new sequences from a fitted [transition_regression()]. The
+#' `simulate()` draws new sequences from a fitted [rtna()]. The
 #' result is what the model says the data would look like. It serves to compare
 #' simulated with observed sequences, which shows what the model does not
 #' reproduce, and for simulation studies.
@@ -20,7 +20,7 @@
 #'
 #' @export
 #' @family regression
-#' @param object A fitted model from [transition_regression()], with or without
+#' @param object A fitted model from [rtna()], with or without
 #'   `mixed = TRUE`. The table that was fitted must have the column `position`
 #'   of [transition_data()].
 #' @param nsim An `integer`, the number of simulated copies of the data. The
@@ -49,7 +49,7 @@
 #' state the simulated sequence is in. A sequence stops in a state that its
 #' actor never left in the data, because the mean does not exist there.
 #'
-#' @seealso [transition_regression()] to fit the model, and [transition_cv()] to
+#' @seealso [rtna()] to fit the model, and [transition_cv()] to
 #'   compare models by how well they predict.
 #' @examplesIf requireNamespace("nnet", quietly = TRUE)
 #' prepared <- prepare_data(
@@ -59,7 +59,7 @@
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(model, covariates = "progress", actor = "Group")
+#' fit <- rtna(model, covariates = "progress", actor = "Group")
 #' # Two simulated copies of the data
 #' drawn <- simulate(fit, nsim = 2, seed = 1)
 #' head(drawn)

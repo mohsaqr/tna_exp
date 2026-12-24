@@ -7,7 +7,7 @@
 predicted_network(x, term = NULL, value = NULL)
 }
 \arguments{
-\item{x}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}. With \code{mixed = TRUE},
+\item{x}{A fitted model from \code{\link[=rtna]{rtna()}}. With \code{mixed = TRUE},
 the network is that of a typical actor and unit, whose random intercepts
 are zero.}
 
@@ -32,7 +32,7 @@ have the requested level, has a row of zeros and is listed in
 \code{attr(x, "params")$unavailable_rows}.
 }
 \description{
-\code{predicted_network()} returns the network that a \code{\link[=transition_regression]{transition_regression()}}
+\code{predicted_network()} returns the network that an \code{\link[=rtna]{rtna()}} model
 expects at a chosen value of a covariate, for example the network of students
 with high achievement. The result is a model like that of \code{\link[=tna]{tna()}} and can be
 drawn and analyzed in the same way, except by methods that need the sequence
@@ -60,7 +60,7 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+fit <- rtna(model, covariates = "Achiever", actor = "Group")
 # The expected network if every sequence came from a high achiever
 high <- predicted_network(fit, term = "Achiever", value = "High")
 high
@@ -73,7 +73,7 @@ mortality studies with a sustained exposure period. \emph{Mathematical
 Modelling}, 7, 1393-1512. \doi{10.1016/0270-0255(86)90088-6}
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to fit the model, and
+\code{\link[=rtna]{rtna()}} to fit the model, and
 \code{\link[=transition_effects]{transition_effects()}} for the differences between two values with
 intervals.
 
@@ -86,7 +86,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

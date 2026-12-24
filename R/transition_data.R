@@ -3,7 +3,7 @@
 #' `transition_data()` turns a transition network model into a table with one
 #' row per observed transition: the state it leaves, the state it enters, the
 #' covariates of its sequence, and its position in the sequence. This is the
-#' table that [transition_regression()] fits, and it is returned so that the
+#' table that [rtna()] fits, and it is returned so that the
 #' data the regression sees can be inspected, changed, or used elsewhere.
 #'
 #' A transition is a pair of adjacent observed states. A sequence with a
@@ -69,7 +69,7 @@
 #'   * `tna_warning_pruning`: The model is pruned. Pruning removes edges and
 #'     leaves the data as they are, so all transitions are used.
 #'
-#' @seealso [transition_regression()] to fit the table.
+#' @seealso [rtna()] to fit the table.
 #' @examples
 #' prepared <- prepare_data(
 #'   group_regulation_long,
@@ -418,7 +418,7 @@ tr_session_progress <- function(out, session_progress) {
 #'   * `between`: The number of times it joins two units.
 #'   * `share_within`: `within` divided by `transitions`.
 #'
-#' @seealso [transition_regression()] to relate transitions to covariates.
+#' @seealso [rtna()] to relate transitions to covariates.
 #' @examples
 #' events <- data.frame(
 #'   chat = c(1, 1, 1, 1, 2, 2, 2),

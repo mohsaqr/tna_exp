@@ -73,8 +73,8 @@ test_that("the group of a grouped model is a covariate", {
   out <- transition_data(grouped)
   expect_equal(nrow(out), nrow(transition_data(reg_model)))
   expect_false(anyDuplicated(unique(out[c("sequence", "Actor")])$sequence) > 0)
-  a <- transition_regression(grouped, covariates = "Achiever")
-  b <- transition_regression(reg_model, covariates = "Achiever")
+  a <- rtna(grouped, covariates = "Achiever")
+  b <- rtna(reg_model, covariates = "Achiever")
   expect_equal(
     weights_of(predicted_network(a, "Achiever", "High")),
     weights_of(predicted_network(b, "Achiever", "High")),
@@ -192,7 +192,7 @@ test_that("transitions are counted inside and across units", {
 # Fitting ----
 
 test_that("the slope and the probabilities match hand values", {
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   expect_equal(slope(fit), log(3), tolerance = 1e-5)
   expect_equal(
     unname(weights_of(predicted_network(fit, "x", 3))["A", "B"]),
@@ -211,7 +211,7 @@ test_that("the slope and the probabilities match hand values", {
 })
 
 test_that("without covariates the fit gives the weights of the model", {
-  fit <- transition_regression(reg_model)
+  fit <- rtna(reg_model)
   expect_equal(
     weights_of(predicted_network(fit)),
     weights_of(tna(reg_prepared)),
@@ -220,7 +220,7 @@ test_that("without covariates the fit gives the weights of the model", {
 })
 
 test_that("a categorical covariate gives the proportions of each level", {
-  fit <- transition_regression(
+  fit <- rtna(
     reg_model,
     covariates = "Achiever",
     estimator = "multinom"
@@ -235,7 +235,7 @@ test_that("a categorical covariate gives the proportions of each level", {
 })
 
 test_that("the fit is summarized, updated and printed", {
-  fit <- transition_regression(reg_model, "Achiever", actor = "Group")
+  fit <- rtna(reg_model, "Achiever", actor = "Group")
   s <- summary(fit)
   expect_identical(
     names(s),
@@ -263,11 +263,11 @@ test_that("separated data are penalized under auto", {
     to = rep(c("A", "B"), c(8, 1)),
     x = rep(0:1, c(8, 1))
   )
-  fit <- transition_regression(rare, "x")
+  fit <- rtna(rare, "x")
   expect_identical(summary(fit)$estimator[1], "penalized")
   expect_warning(logLik(fit), class = "tna_warning_penalized_df")
   expect_identical(
-    summary(transition_regression(hand, "x"))$estimator[1],
+    summary(rtna(hand, "x"))$estimator[1],
     "multinom"
   )
 })
@@ -276,14 +276,14 @@ test_that("bias reduction gives the hand value of an intercept", {
   skip_if_not_installed("brglm2")
   # Firth adds half a transition to each of two next states: log(7.5 / 5.5)
   uneven <- transform(hand, to = rep(c("A", "B"), c(5, 7)))
-  fit <- transition_regression(uneven, estimator = "firth")
+  fit <- rtna(uneven, estimator = "firth")
   expect_equal(coef(fit)$estimate, log(7.5 / 5.5), tolerance = 1e-4)
 })
 
 test_that("the fit does not depend on the units of a covariate", {
   check <- function(u, estimator) {
-    a <- transition_regression(hand, "x", estimator = estimator)
-    b <- transition_regression(
+    a <- rtna(hand, "x", estimator = estimator)
+    b <- rtna(
       transform(hand, x = x * u[1] + u[2]),
       "x",
       estimator = estimator
@@ -293,7 +293,7 @@ test_that("the fit does not depend on the units of a covariate", {
   check(c(0.01, 0), "auto")
   check(c(100, 0), "penalized")
   check(c(1, 2025), "auto")
-  raw <- transition_regression(hand, "x", standardize = FALSE)
+  raw <- rtna(hand, "x", standardize = FALSE)
   expect_equal(slope(raw), log(3), tolerance = 1e-4)
   expect_false(update(raw, drop_missing = TRUE)$standardize)
 })
@@ -301,7 +301,7 @@ test_that("the fit does not depend on the units of a covariate", {
 test_that("the name of a covariate does not change its coefficient", {
   named <- function(v) {
     d <- stats::setNames(hand, c("sequence", "position", "from", "to", v))
-    transition_regression(d, v)
+    rtna(d, v)
   }
   slopes <- vapply(
     c("x", "n", ".n", "counts", "X", "a b"),
@@ -313,14 +313,14 @@ test_that("the name of a covariate does not change its coefficient", {
 })
 
 test_that("only the coefficients that the data determine count", {
-  unused <- transition_regression(
+  unused <- rtna(
     transform(hand, x = factor(x, levels = 1:4)),
     "x"
   )
-  used <- transition_regression(transform(hand, x = factor(x)), "x")
+  used <- rtna(transform(hand, x = factor(x)), "x")
   expect_equal(AIC(unused), AIC(used))
   expect_warning(
-    two <- transition_regression(
+    two <- rtna(
       transform(hand, y = x, z = rep(0:1, 6)),
       c("x", "y", "z")
     ),
@@ -332,11 +332,11 @@ test_that("only the coefficients that the data determine count", {
 test_that("missing covariates stop the fit unless they are dropped", {
   d <- transform(hand, x = replace(x, 1:3, NA))
   expect_error(
-    transition_regression(d, "x"),
+    rtna(d, "x"),
     class = "tna_error_missing_covariate"
   )
   expect_message(
-    fit <- transition_regression(d, "x", drop_missing = TRUE),
+    fit <- rtna(d, "x", drop_missing = TRUE),
     "Left out 3"
   )
   expect_identical(nobs(fit), 9L)
@@ -344,7 +344,7 @@ test_that("missing covariates stop the fit unless they are dropped", {
 
 test_that("arguments that cannot be used are refused", {
   refuse <- function(...) {
-    expect_error(transition_regression(...), class = "tna_error_input")
+    expect_error(rtna(...), class = "tna_error_input")
   }
   refuse(hand, "nope")
   refuse(hand, "to")
@@ -354,10 +354,10 @@ test_that("arguments that cannot be used are refused", {
   refuse(hand, "x", mixed = TRUE)
   refuse(hand, "x", covariate_data = data.frame(a = 1), by = "a")
   refuse(1, "x")
-  expect_error(transition_regression())
-  expect_error(transition_regression(hand, "x", mixed = "yes"), "logical")
-  expect_error(transition_regression(hand, "x", standardize = NA), "logical")
-  expect_error(transition_regression(hand, "x", estimator = "ols"))
+  expect_error(rtna())
+  expect_error(rtna(hand, "x", mixed = "yes"), "logical")
+  expect_error(rtna(hand, "x", standardize = NA), "logical")
+  expect_error(rtna(hand, "x", estimator = "ols"))
   expect_error(
     coef.tna_transition_regression(list()),
     class = "tna_error_input"
@@ -366,9 +366,9 @@ test_that("arguments that cannot be used are refused", {
 
 test_that("a missing package is named", {
   local_mocked_bindings(has_package = function(package, version = NULL) FALSE)
-  expect_error(transition_regression(hand, "x"), "nnet")
+  expect_error(rtna(hand, "x"), "nnet")
   expect_error(
-    transition_regression(transform(hand, id = 1:12), "x", "id", mixed = TRUE),
+    rtna(transform(hand, id = 1:12), "x", "id", mixed = TRUE),
     "glmmTMB",
     class = "tna_error_package"
   )
@@ -409,7 +409,7 @@ test_that("a difference between actors stays out of the within slope", {
     one(3, "a2", 0, 1, 9),
     one(4, "a2", 1, 9, 81)
   )
-  fit <- transition_regression(d, "z", "actor", within_between = "z")
+  fit <- rtna(d, "z", "actor", within_between = "z")
   estimates <- coef(fit)
   expect_equal(
     estimates$estimate[estimates$term == "z_within"],
@@ -417,7 +417,7 @@ test_that("a difference between actors stays out of the within slope", {
     tolerance = 1e-3
   )
   refuse <- function(...) {
-    expect_error(transition_regression(...), class = "tna_error_input")
+    expect_error(rtna(...), class = "tna_error_input")
   }
   refuse(transform(d, z = letters[z + 1]), "z", "actor", within_between = "z")
   refuse(d, "z", "actor", within_between = "sequence")
@@ -427,7 +427,7 @@ test_that("a difference between actors stays out of the within slope", {
 # Predicted networks ----
 
 test_that("predicted networks are tna models", {
-  fit <- transition_regression(reg_model, c("Achiever", "progress"))
+  fit <- rtna(reg_model, c("Achiever", "progress"))
   one <- predicted_network(fit, "Achiever", "High")
   expect_s3_class(one, "tna")
   expect_equal(unname(rowSums(one$weights)), rep(1, 9), tolerance = 1e-8)
@@ -450,7 +450,7 @@ test_that("predicted networks are tna models", {
 
 test_that("predicted networks are drawn", {
   skip_on_cran()
-  fit <- transition_regression(reg_model, "Achiever")
+  fit <- rtna(reg_model, "Achiever")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   before <- graphics::par("mfrow")
@@ -468,7 +468,7 @@ test_that("a level that a state never left at has no prediction there", {
     to = rep(c("A", "B"), 6),
     group = rep(c("g1", "g2"), each = 6)
   )
-  fit <- transition_regression(d, "group")
+  fit <- rtna(d, "group")
   expect_identical(
     attr(predicted_network(fit, "group", "g2"), "params")$unavailable_rows,
     "A"
@@ -482,13 +482,13 @@ test_that("a level that a state never left at has no prediction there", {
 })
 
 test_that("logical covariates and a single next state are read", {
-  flag <- transition_regression(transform(hand, x = x > 1), "x")
+  flag <- rtna(transform(hand, x = x > 1), "x")
   expect_equal(
     unname(predicted_network(flag, "x")[["x = TRUE"]]$weights["A", "B"]),
     5 / 8,
     tolerance = 1e-5
   )
-  only <- transition_regression(transform(hand, to = "A"), "x")
+  only <- rtna(transform(hand, to = "A"), "x")
   expect_identical(nrow(coef_table(only)), 0L)
   expect_equal(transition_effects(only, iter = 5)$difference, 0)
 })
@@ -504,7 +504,7 @@ test_that("models are scored on actors left out of the fit", {
     x = rep(0:1, 4),
     id = rep(1:2, each = 4)
   )
-  plain <- transition_regression(d, actor = "id", estimator = "multinom")
+  plain <- rtna(d, actor = "id", estimator = "multinom")
   set.seed(1)
   cv <- transition_cv(a = plain, b = plain, folds = 2, iter = 10)
   expect_equal(
@@ -521,14 +521,14 @@ test_that("models are scored on actors left out of the fit", {
   }
   refuse(plain)
   refuse(plain, 1)
-  refuse(plain, transition_regression(d, actor = "x"))
+  refuse(plain, rtna(d, actor = "x"))
   expect_error(transition_cv(plain, plain, folds = 3), "folds")
   expect_error(transition_cv(plain, plain, folds = 2, epsilon = 1), "epsilon")
 })
 
 test_that("a level that a training fold never saw is raised to epsilon", {
   d <- transform(hand, x = as.character(x), id = x)
-  fit <- transition_regression(d, "x", "id")
+  fit <- rtna(d, "x", "id")
   set.seed(1)
   cv <- transition_cv(fit, fit, folds = 3, iter = 10)
   expect_identical(cv$floored, c(12L, 12L))
@@ -536,7 +536,7 @@ test_that("a level that a training fold never saw is raised to epsilon", {
 })
 
 test_that("simulated sequences follow the data and are reproducible", {
-  fit <- transition_regression(reg_model, "progress", actor = "Group")
+  fit <- rtna(reg_model, "progress", actor = "Group")
   set.seed(99)
   before <- stats::runif(1)
   set.seed(99)
@@ -566,11 +566,11 @@ test_that("a simulated sequence starts again after a gap", {
     to = c("B", "A"),
     x = rep(1:3, 8)
   )
-  drawn <- simulate(transition_regression(gap, "x"), seed = 1)
+  drawn <- simulate(rtna(gap, "x"), seed = 1)
   expect_identical(as.character(drawn$from), rep(c("A", "B"), 12))
   gap$position <- NULL
   expect_error(
-    simulate(transition_regression(gap, "x")),
+    simulate(rtna(gap, "x")),
     class = "tna_error_input"
   )
 })
@@ -580,7 +580,7 @@ test_that("a simulated sequence starts again after a gap", {
 test_that("random intercepts are fitted and read by the other functions", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.9")
-  fit <- transition_regression(
+  fit <- rtna(
     reg_model,
     covariates = "Achiever",
     actor = "Group",
@@ -614,18 +614,18 @@ test_that("random intercepts are fitted and read by the other functions", {
   expect_error(logLik(fit), class = "tna_error_input")
   drawn <- simulate(fit, seed = 1)
   expect_identical(drawn, simulate(fit, seed = 1))
-  plain <- transition_regression(reg_model, "Achiever", actor = "Group")
+  plain <- rtna(reg_model, "Achiever", actor = "Group")
   set.seed(1)
   cv <- transition_cv(plain, fit, fit, folds = 2, iter = 20)
   expect_true(all(is.finite(cv$log_loss)))
   expect_equal(cv$log_loss[2], cv$log_loss[3])
   # The covariates of a mixed model are constant within a sequence
   expect_error(
-    transition_regression(reg_model, "progress", "Group", mixed = TRUE),
+    rtna(reg_model, "progress", "Group", mixed = TRUE),
     class = "tna_error_input"
   )
   expect_error(
-    transition_regression(
+    rtna(
       reg_model, "Achiever", "Group",
       unit = "position", mixed = TRUE
     ),
@@ -638,18 +638,18 @@ test_that("a mixed model reads small tables and split covariates", {
   skip_if_not_installed("glmmTMB", "1.1.9")
   d <- transform(hand, id = rep(1:6, 2))
   fit <- suppressWarnings(
-    transition_regression(d, "x", "id", mixed = TRUE, within_between = "x")
+    rtna(d, "x", "id", mixed = TRUE, within_between = "x")
   )
   expect_identical(fit$covariates, c("x_between", "x_within"))
   # One unit per actor: only the intercept of the actor
   single <- suppressWarnings(
-    transition_regression(transform(hand, id = 1:12), "x", "id", mixed = TRUE)
+    rtna(transform(hand, id = 1:12), "x", "id", mixed = TRUE)
   )
   expect_true(is.na(summary(single)$sd_unit[1]))
   curve <- transition_curve(single, "x", at = c(1, 3), iter = 20)
   expect_equal(nrow(curve), 4L)
   # One next state: nothing to fit
-  lonely <- transition_regression(
+  lonely <- rtna(
     transform(d, to = "A"), "x", "id",
     mixed = TRUE
   )
@@ -658,7 +658,7 @@ test_that("a mixed model reads small tables and split covariates", {
 
 test_that("a saved fit is summarized in a new session", {
   skip_on_cran()
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   method <- summary.tna_transition_regression
   environment(method) <- globalenv()
   files <- tempfile(

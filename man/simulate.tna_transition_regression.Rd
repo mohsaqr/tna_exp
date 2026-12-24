@@ -10,7 +10,7 @@
 \method{simulate}{tna_transition_mixed}(object, nsim = 1, seed = NULL, ...)
 }
 \arguments{
-\item{object}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}, with or without
+\item{object}{A fitted model from \code{\link[=rtna]{rtna()}}, with or without
 \code{mixed = TRUE}. The table that was fitted must have the column \code{position}
 of \code{\link[=transition_data]{transition_data()}}.}
 
@@ -36,7 +36,7 @@ A \code{data.frame} with one row per simulated transition and the columns:
 The attribute \code{seed} holds the random state that the draws started from.
 }
 \description{
-\code{simulate()} draws new sequences from a fitted \code{\link[=transition_regression]{transition_regression()}}. The
+\code{simulate()} draws new sequences from a fitted \code{\link[=rtna]{rtna()}}. The
 result is what the model says the data would look like. It serves to compare
 simulated with observed sequences, which shows what the model does not
 reproduce, and for simulation studies.
@@ -73,14 +73,14 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(model, covariates = "progress", actor = "Group")
+fit <- rtna(model, covariates = "progress", actor = "Group")
 # Two simulated copies of the data
 drawn <- simulate(fit, nsim = 2, seed = 1)
 head(drawn)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to fit the model, and \code{\link[=transition_cv]{transition_cv()}} to
+\code{\link[=rtna]{rtna()}} to fit the model, and \code{\link[=transition_cv]{transition_cv()}} to
 compare models by how well they predict.
 
 Other regression:
@@ -92,7 +92,7 @@ Other regression:
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
 \code{\link[=transition_effects]{transition_effects()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}

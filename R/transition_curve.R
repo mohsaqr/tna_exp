@@ -2,7 +2,7 @@
 #'
 #' `transition_curve()` gives the probability of every transition at several
 #' values of a numeric covariate, such as the progress of a session, as a
-#' [transition_regression()] predicts it. The other covariates keep their
+#' [rtna()] predicts it. The other covariates keep their
 #' observed values. Each row of the result is one transition at one value, with
 #' an interval from the same resamples as those of [transition_effects()].
 #'
@@ -12,7 +12,7 @@
 #'
 #' @export
 #' @family regression
-#' @param x A fitted model from [transition_regression()]. With `mixed = TRUE`,
+#' @param x A fitted model from [rtna()]. With `mixed = TRUE`,
 #'   the probabilities are those of a typical actor and unit, and the intervals
 #'   come from draws of the fixed effects, so `cores` is not used. For the
 #'   `print()` and `plot()` methods, a curve from `transition_curve()`, or its
@@ -70,7 +70,7 @@
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(model, covariates = "progress", actor = "Group")
+#' fit <- rtna(model, covariates = "progress", actor = "Group")
 #' set.seed(1)
 #' # 20 resamples for speed; use at least 200 in an analysis
 #' curve <- transition_curve(fit, term = "progress", iter = 20)

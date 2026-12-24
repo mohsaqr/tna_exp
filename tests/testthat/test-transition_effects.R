@@ -5,7 +5,7 @@ effects_data <- subset(group_regulation_long, Group %in% c(1:10, 101:110))
 effects_model <- ftna(suppressMessages(
   prepare_data(effects_data, action = "Action", actor = "Actor", time = "Time")
 ))
-effects_fit <- transition_regression(
+effects_fit <- rtna(
   effects_model,
   covariates = c("Achiever", "progress"),
   actor = "Group"
@@ -31,7 +31,7 @@ draw <- function(code) {
 # Effects ----
 
 test_that("an effect is the difference of two predicted probabilities", {
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   set.seed(1)
   e <- transition_effects(fit, values = c(1, 3), iter = 10)
   b <- e[e$to == "B", ]
@@ -93,7 +93,7 @@ test_that("the support table counts what the intervals rest on", {
 })
 
 test_that("p-values are reported when they are asked for", {
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   run <- function(adjust) {
     set.seed(3)
     transition_effects(fit, iter = 4, adjust = adjust)
@@ -120,7 +120,7 @@ test_that("p-values, their adjustment and the limits match hand values", {
 })
 
 test_that("the settings of the resampling are checked", {
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   expect_error(transition_effects(fit, iter = 1), "iter")
   expect_error(transition_effects(fit, iter = 2.5), "iter")
   expect_error(transition_effects(fit, cores = 0), "cores")
@@ -131,14 +131,14 @@ test_that("the settings of the resampling are checked", {
   refuse(fit, iter = 4, min_resamples = 5)
   refuse(fit, "nope")
   refuse(fit, "x", values = 1)
-  refuse(transition_regression(hand))
+  refuse(rtna(hand))
   refuse(1)
 })
 
 test_that("a parallel run is reproducible and restores the generator", {
   skip_on_cran()
   skip_on_os("windows")
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   run <- function() {
     set.seed(9)
     transition_effects(fit, iter = 4, cores = 2)
@@ -150,7 +150,7 @@ test_that("a parallel run is reproducible and restores the generator", {
 })
 
 test_that("a single actor gives no interval", {
-  fit <- transition_regression(transform(hand, id = 1), "x", "id")
+  fit <- rtna(transform(hand, id = 1), "x", "id")
   expect_warning(
     e <- transition_effects(fit, iter = 20),
     class = "tna_warning_few_resamples"
@@ -179,7 +179,7 @@ test_that("a table agrees with itself", {
 # Curves ----
 
 test_that("a curve gives the probabilities at every value", {
-  fit <- transition_regression(hand, "x")
+  fit <- rtna(hand, "x")
   set.seed(4)
   curve <- transition_curve(fit, "x", at = 1:3, iter = 5, level = 0.8)
   expect_equal(

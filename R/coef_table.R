@@ -3,7 +3,7 @@
 
 #' Tabulate the Coefficients of a Transition Regression
 #'
-#' `coef_table()` puts the coefficients of a [transition_regression()] in one
+#' `coef_table()` puts the coefficients of an [rtna()] model in one
 #' table, with one row per coefficient and its standard error, confidence
 #' interval, odds ratio and p-value. The table prints in blocks, one per origin
 #' state, becomes a formatted table in an R Markdown or Quarto document, and can
@@ -16,7 +16,7 @@
 #'
 #' @export
 #' @family regression
-#' @param x A fitted model from [transition_regression()], with or without
+#' @param x A fitted model from [rtna()], with or without
 #'   `mixed = TRUE`. For the methods, the table that `coef_table()` returns.
 #' @param intercept A `logical` value, whether to keep the intercepts. The
 #'   default is `FALSE`. An intercept describes the case where every numeric
@@ -158,7 +158,7 @@
 #' )
 #' model <- ftna(prepared)
 #' # Does the next state depend on the achievement of the student?
-#' fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+#' fit <- rtna(model, covariates = "Achiever", actor = "Group")
 #' # The first coefficients, against the first next state of the model
 #' head(as.data.frame(coef_table(fit)))
 #'
@@ -190,7 +190,7 @@ coef_table <- function(
   stopifnot_(
     inherits(x, c("tna_transition_regression", "tna_transition_mixed")),
     "Argument {.arg x} must be a transition regression from
-     {.fn transition_regression}.",
+     {.fn rtna}.",
     class = "tna_error_input"
   )
   check_flag(intercept)

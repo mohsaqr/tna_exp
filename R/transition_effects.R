@@ -159,7 +159,7 @@ tr_storey <- function(p, lambda = 0.5) {
 
 #' Estimate How Much Each Transition Changes with a Covariate
 #'
-#' `transition_effects()` compares the networks that a [transition_regression()]
+#' `transition_effects()` compares the networks that an [rtna()] model
 #' predicts at two values of a covariate, such as low and high achievement. Each
 #' row of the result is one transition, with its probability at both values, the
 #' difference between them, their ratio and 95% intervals.
@@ -176,7 +176,7 @@ tr_storey <- function(p, lambda = 0.5) {
 #'
 #' @export
 #' @family regression
-#' @param x A fitted model from [transition_regression()], also one with
+#' @param x A fitted model from [rtna()], also one with
 #'   `mixed = TRUE` (see *Mixed models*). For the `print()` and `plot()`
 #'   methods: a table from `transition_effects()`, or its `summary()` for
 #'   `print()`.
@@ -365,7 +365,7 @@ tr_storey <- function(p, lambda = 0.5) {
 #' the Royal Statistical Society B*, 64(3), 479-498.
 #' \doi{10.1111/1467-9868.00346}
 #'
-#' @seealso [transition_regression()] to fit the model; [predicted_network()]
+#' @seealso [rtna()] to fit the model; [predicted_network()]
 #'   for the network at one value; [transition_curve()] for the change over many
 #'   values of a numeric covariate; [effects_agreement()] to compare two tables
 #'   of effects.
@@ -377,7 +377,7 @@ tr_storey <- function(p, lambda = 0.5) {
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(
+#' fit <- rtna(
 #'   model,
 #'   covariates = c("Achiever", "progress"),
 #'   actor = "Group"
@@ -1320,7 +1320,7 @@ as.data.frame.tna_transition_effects <- function(
 #'   time = "Time"
 #' )
 #' model <- ftna(prepared)
-#' fit <- transition_regression(model, covariates = "Achiever", actor = "Group")
+#' fit <- rtna(model, covariates = "Achiever", actor = "Group")
 #' # 20 resamples for speed
 #' set.seed(1)
 #' a <- transition_effects(fit, term = "Achiever", iter = 20)

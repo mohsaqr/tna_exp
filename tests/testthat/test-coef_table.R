@@ -12,14 +12,14 @@ table_model <- ftna(suppressMessages(prepare_data(
   subset(group_regulation_long, Group %in% c(1:10, 101:110)),
   action = "Action", actor = "Actor", time = "Time"
 )))
-table_fit <- transition_regression(
+table_fit <- rtna(
   table_model,
   covariates = c("Achiever", "progress"),
   actor = "Group"
 )
 
 test_that("a table has the hand values of a logistic regression", {
-  k <- coef_table(transition_regression(hand, "x"), intercept = TRUE)
+  k <- coef_table(rtna(hand, "x"), intercept = TRUE)
   # Information matrix at the fitted shares 1/4, 1/2 and 3/4
   x <- cbind(1, hand$x)
   w <- c(3 / 16, 1 / 4, 3 / 16)[hand$x]
@@ -31,12 +31,12 @@ test_that("a table has the hand values of a logistic regression", {
   expect_equal(k$upper, k$estimate + stats::qnorm(0.975) * k$std_error)
   expect_equal(k$odds_ratio, exp(k$estimate))
   expect_identical(k$baseline, c("A", "A"))
-  expect_identical(coef_table(transition_regression(hand, "x"))$term, "x")
+  expect_identical(coef_table(rtna(hand, "x"))$term, "x")
 })
 
 test_that("standard errors are clustered by actor", {
   d <- transform(hand, id = rep(1:6, 2))
-  k <- coef_table(transition_regression(d, "x", "id"), intercept = TRUE)
+  k <- coef_table(rtna(d, "x", "id"), intercept = TRUE)
   x <- cbind(1, d$x)
   p <- d$x / 4
   bread <- solve(crossprod(x * p * (1 - p), x))
@@ -53,9 +53,9 @@ test_that("a clustered error is not below the usual one with an empty cell", {
     g = rep(c("p", "q"), c(80, 40))
   )
   d$id <- d$sequence
-  clustered <- coef_table(transition_regression(d, "g", "id"))
+  clustered <- coef_table(rtna(d, "g", "id"))
   usual <- coef_table(
-    transition_regression(transform(d, sequence = 1:120), "g")
+    rtna(transform(d, sequence = 1:120), "g")
   )
   expect_gte(clustered$std_error, usual$std_error - 1e-10)
 })
@@ -146,13 +146,13 @@ test_that("other objects and options are refused", {
   expect_error(coef_table(table_fit, adjust = "nope"))
   expect_error(coef_table(table_fit, baseline = "nope"))
   expect_error(coef_table(table_fit, min_count = -1), "min_count")
-  expect_identical(nrow(coef_table(transition_regression(hand))), 0L)
+  expect_identical(nrow(coef_table(rtna(hand))), 0L)
 })
 
 test_that("a mixed model has a table and changes its baseline", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB", "1.1.9")
-  mixed <- transition_regression(
+  mixed <- rtna(
     table_model,
     covariates = "Achiever",
     actor = "Group",

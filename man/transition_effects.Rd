@@ -53,7 +53,7 @@ transition_effects(
 )
 }
 \arguments{
-\item{x}{A fitted model from \code{\link[=transition_regression]{transition_regression()}}, also one with
+\item{x}{A fitted model from \code{\link[=rtna]{rtna()}}, also one with
 \code{mixed = TRUE} (see \emph{Mixed models}). For the \code{print()} and \code{plot()}
 methods: a table from \code{transition_effects()}, or its \code{summary()} for
 \code{print()}.}
@@ -219,7 +219,7 @@ lies above or below zero, \code{"unclear"} when it includes zero and
 a \code{ggplot} for the other types.
 }
 \description{
-\code{transition_effects()} compares the networks that a \code{\link[=transition_regression]{transition_regression()}}
+\code{transition_effects()} compares the networks that an \code{\link[=rtna]{rtna()}} model
 predicts at two values of a covariate, such as low and high achievement. Each
 row of the result is one transition, with its probability at both values, the
 difference between them, their ratio and 95\% intervals.
@@ -293,7 +293,7 @@ prepared <- prepare_data(
   time = "Time"
 )
 model <- ftna(prepared)
-fit <- transition_regression(
+fit <- rtna(
   model,
   covariates = c("Achiever", "progress"),
   actor = "Group"
@@ -328,7 +328,7 @@ the Royal Statistical Society B}, 64(3), 479-498.
 \doi{10.1111/1467-9868.00346}
 }
 \seealso{
-\code{\link[=transition_regression]{transition_regression()}} to fit the model; \code{\link[=predicted_network]{predicted_network()}}
+\code{\link[=rtna]{rtna()}} to fit the model; \code{\link[=predicted_network]{predicted_network()}}
 for the network at one value; \code{\link[=transition_curve]{transition_curve()}} for the change over many
 values of a numeric covariate; \code{\link[=effects_agreement]{effects_agreement()}} to compare two tables
 of effects.
@@ -342,7 +342,7 @@ Other regression:
 \code{\link[=transition_curve]{transition_curve()}},
 \code{\link[=transition_cv]{transition_cv()}},
 \code{\link[=transition_data]{transition_data()}},
-\code{\link[=transition_regression]{transition_regression()}},
+\code{\link[=rtna]{rtna()}},
 \code{\link[=transition_scope]{transition_scope()}}
 }
 \concept{regression}
