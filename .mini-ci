@@ -22,7 +22,7 @@ fetch .ci/check/tna.Rcheck/tests/testthat.Rout
 include ../equivalence/tna/local
 include ../equivalence/tna/import-tests.R
 include ../equivalence/import-tests-common.R
-include ../prova/.claude/worktrees/verify/reporters/verify-capture.R
+include ../prova/reporters/verify-capture.R
 fetch .ci/verify-capture
 # the equivalence scripts load the Nestimate source from ../Nestimate
 sibling ../Nestimate
