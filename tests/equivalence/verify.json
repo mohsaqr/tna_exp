@@ -159,7 +159,28 @@
       "pruning_details()",
       "pruning_details.tna()",
       "pruning_details.group_tna()",
-      "rename_groups()"
+      "rename_groups()",
+      "rtna()",
+      "coef.tna_transition_regression()",
+      "logLik.tna_transition_regression()",
+      "summary.tna_transition_regression()",
+      "predicted_network()",
+      "transition_effects()",
+      "as.data.frame.tna_transition_effects()",
+      "transition_curve()",
+      "summary.tna_transition_curve()",
+      "coef_table()",
+      "transition_data()",
+      "transition_scope()",
+      "transition_cv()",
+      "effects_agreement()",
+      "summary.tna_transition_effects()",
+      "nobs.tna_transition_regression()",
+      "simulate.tna_transition_regression()",
+      "coef.tna_transition_mixed()",
+      "summary.tna_transition_mixed()",
+      "nobs.tna_transition_mixed()",
+      "simulate.tna_transition_mixed()"
     ],
     "not_numeric": {
       "plot_model()": "draws a transition network",
@@ -180,9 +201,14 @@
       "plot_sequences.tna()": "as plot_sequences()",
       "plot_sequences.group_tna()": "as plot_sequences()",
       "plot_sequences.tna_data()": "as plot_sequences()",
-      "list_random_state_pools()": "a fixed catalogue: the names of the built-in label pools and their lengths; nothing is computed"
+      "list_random_state_pools()": "a fixed catalogue: the names of the built-in label pools and their lengths; nothing is computed",
+      "logLik.tna_transition_mixed()": "raises an error: a mixed transition regression has no multinomial log-likelihood"
     },
-    "not_yet": {},
+    "not_yet": {
+      "mosaic_test()": "no declared comparison is written yet; Nestimate::mosaic_test(), which it was ported from, computes the same tests on the same counts and can serve as the (internal) reference",
+      "mosaic_test.group_tna()": "as mosaic_test()",
+      "mosaic_test.tna_data()": "as mosaic_test()"
+    },
     "via": {
       "markov_order()": [
         {
