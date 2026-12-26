@@ -1,20 +1,5 @@
 # Bootstrap -------------------------------------------------------------------
 
-#' Resample `actor` clusters with replacement. A cluster drawn twice becomes
-#' two clusters: its sequence ids and actor ids get the draw number.
-#' @noRd
-tr_resample <- function(trans, actor) {
-  idx <- split(seq_len(nrow(trans)), trans[[actor]], drop = TRUE)
-  draw <- sample(length(idx), length(idx), replace = TRUE)
-  rows <- unlist(idx[draw], use.names = FALSE)
-  copy <- rep(seq_along(draw), lengths(idx[draw]))
-  out <- trans[rows, , drop = FALSE]
-  cols <- unique(c("sequence", actor))
-  out[cols] <- lapply(out[cols], function(v) paste(copy, v))
-  rownames(out) <- NULL
-  out
-}
-
 #' Independent bootstrap draws, in parallel when cores > 1 (see
 #' `tr_parallel()`); `set.seed()` before the call reproduces the draws for the
 #' same `cores`. Warnings in a worker are counted there (a fork cannot pass
@@ -457,18 +442,26 @@ transition_effects <- function(
   specs <- tr_contrast_specs(x, terms, values)
   point <- lapply(specs, function(sp) {
     list(
-      a = tr_marginal_matrix(x$fits, x$transitions, sp$ref),
-      b = tr_marginal_matrix(x$fits, x$transitions, sp$cmp)
+      a = tr_marginal_matrix(x$fits, x$transitions, x$covariates, sp$ref),
+      b = tr_marginal_matrix(x$fits, x$transitions, x$covariates, sp$cmp)
     )
   })
-  # each resample is refitted once; every contrast is read from that refit
+  # each resample is refitted once, on the rows it drew; every contrast is
+  # read from that refit
+  units <- tr_unit_rows(x$transitions, x$actor)
   draws <- tr_boot_draws(iter, cores, function() {
-    tr <- tr_resample(x$transitions, x$actor)
-    fits <- tr_fit_rows(tr, x$covariates, x$estimator, isTRUE(x$standardize))
+    rows <- tr_resample_rows(units)
+    fits <- tr_fit_rows(
+      x$transitions,
+      x$covariates,
+      x$estimator,
+      isTRUE(x$standardize),
+      rows
+    )
     pairs <- lapply(specs, function(sp) {
       list(
-        a = tr_marginal_matrix(fits, tr, sp$ref),
-        b = tr_marginal_matrix(fits, tr, sp$cmp)
+        a = tr_marginal_matrix(fits, x$transitions, x$covariates, sp$ref, rows),
+        b = tr_marginal_matrix(fits, x$transitions, x$covariates, sp$cmp, rows)
       )
     })
     # a row whose refit did not converge contributes nothing to this draw

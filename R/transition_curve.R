@@ -123,26 +123,35 @@ transition_curve <- function(
     est <- curve$est
     boot <- curve$boot
   } else {
-    curves <- function(fits, trans) {
+    curves <- function(fits, rows) {
       matrix(
         unlist(lapply(at, function(v) {
           as.vector(tr_marginal_matrix(
             fits,
-            trans,
-            stats::setNames(list(v), term)
+            x$transitions,
+            x$covariates,
+            stats::setNames(list(v), term),
+            rows
           ))
         })),
         nrow = length(states)^2
       )
     }
-    est <- curves(x$fits, x$transitions)
+    est <- curves(x$fits, tr_state_rows(x$transitions))
+    units <- tr_unit_rows(x$transitions, x$actor)
     draws <- tr_boot_draws(iter, cores, function() {
-      tr <- tr_resample(x$transitions, x$actor)
-      fits <- tr_fit_rows(tr, x$covariates, x$estimator, isTRUE(x$standardize))
+      rows <- tr_resample_rows(units)
+      fits <- tr_fit_rows(
+        x$transitions,
+        x$covariates,
+        x$estimator,
+        isTRUE(x$standardize),
+        rows
+      )
       # a row whose refit did not converge contributes nothing to this draw;
       # the rows of `value` run over the origin states within each destination
       bad <- !tr_converged(fits)
-      value <- curves(fits, tr)
+      value <- curves(fits, rows)
       value[
         rep(states %in% names(bad)[bad], times = length(states)),
       ] <- NA_real_
