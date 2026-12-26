@@ -1,5 +1,5 @@
 ---
-title: "Transition Regression with the tna R Package: Modeling Transition Probabilities That Depend on Covariates"
+title: "Transition regression with the tna R package: Transition probabilities that depend on covariates"
 author:
   - name: Mohammed Saqr
     url: https://saqr.me
@@ -13,7 +13,7 @@ date: "2026-12-26"
 keywords: ["transition regression", "multinomial logit", "covariates", "cluster bootstrap", "transition network analysis", "R"]
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Transition Regression with the tna R Package: Modeling Transition Probabilities That Depend on Covariates}
+  %\VignetteIndexEntry{Transition regression with the tna R package: Transition probabilities that depend on covariates}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -23,58 +23,42 @@ vignette: >
 ```{r}
 #| label: setup
 library("tna")
-knitr::opts_chunk$set(
-  fig.width = 8,
-  fig.height = 6,
-  out.width = "100%",
-  fig.align = "center",
-  comment = ""
-)
+knitr::opts_chunk$set(fig.width = 8, fig.height = 6, out.width = "100%",
+                      fig.align = "center", comment = "")
 options(width = 110)
 ```
 
-## Why Transition Regression?
+## Introduction
 
-In standard transition network analysis, you estimate a single transition probability for every pair of states by pooling all sequences together (Saqr, López-Pernas, Törmänen, et al., 2025). Once you see that pooled network, two substantive questions typically follow. First, do different kinds of learners—such as high achievers and low achievers—move between states differently? Second, do those transition probabilities shift over time from the start of a session to the end?
+A transition network has one probability for every pair of states, estimated from all sequences together (Saqr, López-Pernas, Törmänen, et al., 2025). Two questions follow in most studies. Do the transitions of one kind of learner differ from those of another, and do they change over the course of a sequence? In transition regression both are addressed with one model, in which every transition probability depends on covariates of the sequence and of the time point. In the `tna` package (Tikka et al., 2025) the model is fitted with `rtna()`.
 
-Transition regression addresses both questions inside one statistical model. Instead of assuming fixed network weights across all learners and time points, it lets every transition probability depend on sequence-level covariates and time-varying covariates. In the `tna` package, you fit this model with `rtna()` (Tikka et al., 2025).
-
-Suppose a learner is currently in origin state $i$, the state a transition leaves. We want to model the probability of moving next to state $j$, given a vector of covariates $z$. `rtna()` models this step with a baseline-category (multinomial) logit, which extends logistic regression to outcomes with more than two categories (Agresti, 2013):
+For an origin state $i$, the state a transition leaves, the probability of moving to state $j$ with covariates $z$ is a baseline-category (multinomial) logit (Agresti, 2013),
 
 $$P(X_{t+1} = j \mid X_t = i, z) = \frac{\exp(\alpha_{ij} + \beta_{ij}^\top z)}{\sum_k \exp(\alpha_{ik} + \beta_{ik}^\top z)}.$$
 
-Here the sum runs over every next state $k$ observed after origin state $i$. One of those destinations serves as the baseline category, with $\alpha$ and $\beta$ fixed to $0$ for identification. Every origin state gets its own intercepts and its own regression slopes, so `rtna()` fits one multinomial logit per origin state using the transitions that leave that state. As in a standard transition network, the next state depends on the present state and now also on the covariates.
+The sum runs over the next states observed after $i$, and $\alpha$ and $\beta$ are 0 for one of them, the baseline. Every origin state has its own intercepts and its own coefficients, so `rtna()` fits one multinomial logit per origin state, on the transitions that leave that state. As in a transition network, the next state depends on the present state and the covariates.
 
-### From Log Odds Back to Network Probabilities
+The coefficients $\beta_{ij}$ are changes in the log odds of moving to $j$ against moving to the baseline. The quantities of a transition network are probabilities, and the fitted model is therefore read on that scale. The covariate of interest is set to a value in every transition, the model predicts the probabilities of the next state, and the predictions are averaged over the transitions, with the other covariates at their observed values. This is standardization, or g-computation (Robins, 1986). The difference between two such averages is the change in a transition probability between two values of the covariate, an average marginal effect. Its interval comes from a cluster bootstrap: whole actors are drawn with replacement together with all their transitions, the model is fitted again, and the limits are percentiles of the resampled differences (Cameron et al., 2008; Davison & Hinkley, 1997; Efron & Tibshirani, 1994).
 
-In a multinomial logit, each slope $\beta_{ij}$ represents the change in the log odds of moving to state $j$ against moving to the baseline state. Log odds are convenient for estimation, but the quantities of a transition network are probabilities, so `rtna()` reads the fitted model directly on the probability scale.
+The coefficients and the effects are associations between a covariate and the transitions.
 
-To evaluate a covariate on the probability scale, the covariate of interest is set to a chosen value in every transition while keeping all other covariates at their observed values, the model predicts the probabilities of the next state, and those predictions are averaged across transitions. This averaging step is standardization, or g-computation (Robins, 1986). The difference between two such averages measures the change in a transition probability between two values of the covariate—an average marginal effect.
+The method is regression transition network analysis (RTNA; Saqr, López-Pernas, Oliveira, & Misiejuk, 2026), and this article follows that work. Transition regression is available in two R packages, tna (Tikka et al., 2025) and Nestimate (Saqr, López-Pernas, & Misiejuk, 2026b), where the function is `transition_regression()`. The two share the code that fits the models, predicts the probabilities and draws the resamples, and give the same numbers. Both packages are part of Dynalytics (Saqr, López-Pernas, & Misiejuk, 2026a), a framework for the rigorous analytics of dynamical systems in which validation is integral to the analysis.
 
-Confidence intervals come from a cluster bootstrap: whole actors are drawn with replacement together with all of their transitions, the model is refitted on each resample, and interval limits are taken from percentiles of the resampled differences (Cameron et al., 2008; Davison & Hinkley, 1997; Efron & Tibshirani, 1994). Both the regression coefficients and the probability differences represent associations between a covariate and the transitions.
-
-This tutorial introduces regression transition network analysis (RTNA), following Saqr, López-Pernas, Oliveira, and Misiejuk (2026). Transition regression is available in two R packages: `tna` (Tikka et al., 2025) via `rtna()`, and `Nestimate` (Saqr, López-Pernas, & Misiejuk, 2026b) via `transition_regression()`. The two packages share the code that fits the models, predicts the probabilities, and draws the resamples, and produce the same numbers. Both belong to Dynalytics (Saqr, López-Pernas, & Misiejuk, 2026a), a framework for the rigorous analytics of dynamical systems in which validation is integral to the analysis.
-
-## Installation
-
-Install `tna` from CRAN:
+### Installation
 
 ```{r}
-#| label: install
 #| eval: false
 install.packages("tna")
 ```
 
-Behind the scenes, models are fitted with the `nnet` package, and with `brglm2` when using `estimator = "firth"`.
+The models are fitted with the `nnet` package, and with `brglm2` for the estimator `"firth"`.
 
-## Preparing the Sequence Data
+## The Data
 
-We work with `group_regulation_long`, a dataset bundled with `tna` that holds coded regulation actions of students collaborating in groups. Each row is one action by one student (`Actor`), recorded with its timestamp (`Time`), the student's group (`Group`), `Course`, and achievement level (`Achiever`, coded `High` or `Low`).
-
-First, `prepare_data()` builds one sequence per student and keeps the remaining columns as sequence-level covariates:
+The dataset `group_regulation_long` is bundled with the package. It holds the coded regulation actions of students who worked in groups. Each row is one action of one student (`Actor`), with its time, the student's group (`Group`), course, and achievement level (`Achiever`, High or Low). `prepare_data()` builds one sequence per student and keeps the other columns as covariates of the sequence.
 
 ```{r}
-#| label: prepare-data
+#| label: prepare
 prepared <- prepare_data(
   group_regulation_long,
   action = "Action",
@@ -83,59 +67,52 @@ prepared <- prepare_data(
 )
 ```
 
-The dataset holds 27,533 actions across 2,000 sequences, one sequence per student (with a 900-second session threshold and a maximum sequence length of 26 actions). Next, we build a frequency transition network with `ftna()`, which retains the sequences and their covariates for regression:
+The data hold 27533 actions in 2000 sequences, one per student. The model is a frequency transition network from `ftna()`, which keeps the sequences and their covariates.
 
 ```{r}
-#| label: fit-ftna
+#| label: model
 model <- ftna(prepared)
 ```
 
-Before fitting a regression, inspect the exact table that `rtna()` models. Calling `transition_data()` expands the sequences into one row per observed transition:
+`transition_data()` returns the table that the regression is fitted on, with one row per observed transition.
 
 ```{r}
 #| label: transition-data
 head(transition_data(model))
 ```
 
-Each row pairs the state a transition leaves (`from`) with the state it enters (`to`), alongside the sequence covariates. The column `progress` is computed automatically: it divides the position of the transition by the total number of transitions in that sequence. Sequence 1 has seven transitions, so its first transition sits at `1/7 = 0.14`, and the last transition of a sequence sits at `1`.
+Each row has the state the transition leaves (`from`), the state it enters (`to`), and the covariates of its sequence. The column `progress` is computed by the table. It is the position of the transition divided by the number of transitions of the sequence, so the first sequence, with seven transitions, has a first transition at 1/7 = 0.14, and the last transition of a sequence is at 1. Two covariates are used below: `Achiever`, which is constant within a student, and `progress`, which changes within a sequence. The students are nested in groups, and `Group` is the actor of the analysis.
 
-Below we examine two covariates:
+## A Model Without Covariates
 
-* `Achiever`, which stays constant within a student.
-* `progress`, which changes across steps within a sequence.
-
-Because students are nested within groups, we set `Group` as the `actor` of the analysis so resampling and standard errors account for group clustering.
-
-## Sanity Check: A Model Without Covariates
-
-To see how transition regression connects to a standard transition network, let us first fit `rtna()` without naming any covariates:
+What does the regression give when no covariate is named?
 
 ```{r}
-#| label: fit-plain
+#| label: plain
 plain <- rtna(model, actor = "Group")
 plain
 ```
 
-`rtna()` fits one intercept-only model for each of the nine origin states across 25,533 transitions by maximum likelihood (`multinom`), and all nine converge. Calling `predicted_network()` extracts the fitted probabilities as a `tna` model, which we can compare directly against `tna(prepared)`:
+`rtna()` fitted one model for each of the nine origin states on 25533 transitions, all by maximum likelihood (`multinom`). `predicted_network()` returns the fitted probabilities as a `tna` model.
 
 ```{r}
-#| label: predicted-plain
+#| label: plain-network
 predicted_network(plain)
 ```
 
 ```{r}
-#| label: tna-prepared
+#| label: tna-network
 tna(prepared)
 ```
 
-The two transition matrices agree to the fifth decimal place. From `discuss`, for example, both give `consensus` a probability of `0.3212`. A transition regression without covariates reproduces the transition network of `tna()`, and adding covariates models departures from that baseline.
+The two matrices agree to the fifth decimal. From discuss, for example, both give consensus a probability of 0.3212. A transition regression without covariates is the transition network of `tna()`, and the covariates added below describe departures from it.
 
-## Fitting the Regression with Covariates
+## Fitting the Regression
 
-Now let us test whether transition probabilities differ with student achievement (`Achiever`) and sequence position (`progress`):
+Do the transitions differ with the achievement of the student and with the progress of the sequence?
 
 ```{r}
-#| label: fit-regression
+#| label: fit
 fit <- rtna(
   model,
   covariates = c("Achiever", "progress"),
@@ -144,27 +121,21 @@ fit <- rtna(
 fit
 ```
 
-For every origin state, `rtna()` fits a multinomial logit of the next state on both covariates. Every non-baseline next state gets one contrast for `Achiever` (`Low` against the reference level `High`) and one linear slope for `progress`. Passing `actor = "Group"` records the resampling and clustering unit without altering the point estimates.
-
-`summary()` returns a diagnostic overview with one row per origin state:
+The call fits, for every origin state, a multinomial logit of the next state on both covariates. For every next state other than the baseline, `Achiever` has one coefficient for the level Low against the reference level High, and `progress` has one slope. The actor is recorded as the resampling unit and does not change the coefficients. `summary()` returns one row per origin state.
 
 ```{r}
-#| label: summary-fit
+#| label: fit-summary
 summary(fit)
 ```
 
-Three columns are worth checking whenever you fit a model:
+The origin states rest on very different amounts of data, from 509 transitions that leave adapt to 6329 that leave consensus. From adapt, 7 next states were observed and from synthesis 8; a next state that was never observed after an origin state has probability 0. All nine models converged. Five were fitted by maximum likelihood and four with a penalty, which the section on estimators describes.
 
-1. **Sample size (`transitions`):** Origin states rest on very different amounts of data, from `509` transitions leaving `adapt` to `6329` leaving `consensus`.
-2. **Observed destinations (`targets`):** From `adapt`, `7` next states were observed, and from `synthesis`, `8`; any next state never observed after an origin state has probability `0`.
-3. **Estimator and convergence (`estimator`, `converged`):** All nine models converged. Five were fitted by maximum likelihood (`multinom`) and four with a penalty (`penalized`), which we examine in the section on estimators.
+## Effects as Differences in Probability
 
-## Reading Effects on the Probability Scale
-
-How much does each transition probability differ between low and high achievers? We evaluate average marginal effects on the probability scale with `transition_effects()`:
+How much does each transition probability differ between low and high achievers?
 
 ```{r}
-#| label: effects-achiever
+#| label: effects
 set.seed(2026)
 effects <- transition_effects(
   fit,
@@ -176,78 +147,82 @@ effects <- transition_effects(
 summary(effects)
 ```
 
-### Interpreting the Effects Table
+`transition_effects()` predicts the network with `Achiever` set to Low and to High in every transition, with `progress` as observed, and takes the difference, High minus Low. The intervals are 95% percentile intervals from 200 resamples of whole groups. The 46 transitions with a pooled probability of at least 0.05 (`min_probability`) are tested, and `summary()` lists those whose interval excludes zero.
 
-`transition_effects()` predicts the network with `Achiever` set to `Low` and to `High` in every transition (keeping `progress` as observed) and takes the difference, `High` minus `Low`. Uncertainty intervals are 95% percentile intervals from 200 resamples of whole groups. Transitions with a pooled probability of at least `0.05` (`min_probability`) are tested—46 transitions here—and `summary()` lists the 25 transitions whose interval excludes zero:
+Of the 46 tested transitions, 25 have an interval that excludes zero: 10 are more likely and 15 less likely for high achievers. The largest difference is discuss → consensus, with a probability of 0.21 for low achievers and 0.42 for high achievers, a difference of 0.21 (95% interval 0.18 to 0.24) and a ratio of 1.98. High achievers also move more often from synthesis to consensus (0.38 and 0.58) and from synthesis to plan (0.02 and 0.14). Low achievers move more often from synthesis to adapt (0.30 and 0.14) and from discuss to adapt (0.12 and 0.02). After discussion and synthesis, high achievers reach consensus more often, and low achievers adapt more often.
 
-* **Consensus and planning:** Ten transitions are more likely for high achievers and 15 are less likely. The largest difference is `discuss` $\to$ `consensus`, rising from `0.21` for low achievers to `0.42` for high achievers—a difference of `0.21` (95% interval `0.18` to `0.24`) and a ratio of `1.98`. High achievers also move more often from `synthesis` to `consensus` (`0.38` versus `0.58`) and from `synthesis` to `plan` (`0.02` versus `0.14`).
-* **Adaptation:** Low achievers move more often from `synthesis` to `adapt` (`0.30` versus `0.14`, difference `-0.16`) and from `discuss` to `adapt` (`0.12` versus `0.02`, difference `-0.10`). After discussion and synthesis, high achievers reach consensus more often, whereas low achievers pivot more often to adaptation.
-* **Ratios and adjusted p-values:** The column `ratio` divides the high-achiever probability by the low-achiever probability; for `synthesis` $\to$ `plan` it reaches `5.91` (`3.17` to `16.05`) on a difference of `0.12` because the probability for low achievers is `0.02`. With `adjust = TRUE`, `p` reports a two-sided bootstrap p-value—twice the smaller share of resampled differences on either side of zero, with one added to each count, giving a floor of `2/201 = 0.01` at 200 resamples. `p_adjusted` controls the false discovery rate across tested transitions using the method of Storey (2002). All 25 transitions whose interval excludes zero also have `p_adjusted` below `0.05`.
+The column `ratio` is the probability for high achievers divided by that for low achievers. For synthesis → plan it is 5.91 (3.17 to 16.05) with a difference of 0.12, because the probability for low achievers is 0.02. With `adjust = TRUE` the table also holds p-values. The p-value `p` is two-sided, twice the smaller share of resampled differences on either side of zero, with one added to each count, so its smallest value with 200 resamples is 2/201 = 0.01. `p_adjusted` controls the false discovery rate over the tested transitions with the method of Storey (2002). All 25 transitions whose interval excludes zero have an adjusted p-value below 0.05.
 
-Because outgoing probabilities from one state sum to `1`, a rise in one transition leaving a state is matched by falls across the remaining destinations. Read effects from the same origin state together as one finding about where departures go.
+The probabilities that leave one state sum to 1, so a rise in one transition from a state is matched by falls in the others. The effects from one origin state are one finding about where its departures go.
 
-### Checking Bootstrap Support
-
-To inspect how many groups and converged refits back the intervals of each origin state, pull the `"support"` table:
+What do the intervals of each origin state rest on?
 
 ```{r}
 #| label: effects-support
 as.data.frame(effects, what = "support")
 ```
 
-Out of 200 groups, 173 have departures from `adapt`, 196 from `synthesis`, 199 from `coregulate`, and all 200 from the remaining states. No bootstrap refit failed to converge (`nonconverged_refits` is `0`), and `min_resamples` is `200` across all rows, so every interval rests on all 200 resamples.
+Each row is one origin state, with its number of transitions and the number of groups that have a departure from it: 173 of the 200 groups for adapt, 196 for synthesis, 199 for coregulate and all 200 for the other states. No bootstrap refit failed to converge (`nonconverged_refits` is 0), and the fewest usable resamples among the tested transitions of a state is 200, so every interval rests on all 200 resamples.
 
-### Visualizing Probability Differences
+### The change network
 
-`plot(effects)` draws the transitions whose interval excludes zero as a change network. Blue solid edges are more likely for high achievers and red dashed edges less likely; edge width follows the magnitude of the change, and labels report the probability difference:
+`plot()` draws the transitions whose interval excludes zero as a network. Blue solid edges are more likely for high achievers and red dashed edges less likely, the width of an edge follows the size of the change, and the label is the difference in probability.
 
 ```{r}
 #| label: fig-effects-network
 #| fig-cap: "Transitions that differ between high and low achievers"
+#| fig-width: 8
+#| fig-height: 8
 plot(effects)
 ```
 
-With `type = "dumbbell"`, each significant transition appears as a horizontal row running from its probability at the reference value (`Low`, open circle) to its probability at the comparison value (`High`, filled circle):
+With `type = "dumbbell"`, each of these transitions is one row that runs from its probability at the reference value (open circle) to its probability at the comparison value (filled circle).
 
 ```{r}
 #| label: fig-effects-dumbbell
 #| fig-cap: "Predicted probabilities for low (open) and high (filled) achievers"
+#| fig-width: 8
+#| fig-height: 7
 plot(effects, type = "dumbbell")
 ```
 
-With `type = "bars"`, the 20 largest differences are plotted with their 95% intervals regardless of whether the interval excludes zero:
+With `type = "bars"`, the largest differences are drawn with their intervals, whether or not the interval excludes zero.
 
 ```{r}
 #| label: fig-effects-bars
 #| fig-cap: "The 20 largest differences in transition probability, with 95% intervals"
+#| fig-width: 8
+#| fig-height: 7
 plot(effects, type = "bars")
 ```
 
-## Viewing Predicted Networks
+## Predicted Networks
 
-To obtain the full transition network evaluated at a single covariate level, call `predicted_network()`:
+What is the network of high achievers, and what is that of low achievers?
 
 ```{r}
-#| label: predicted-high
+#| label: predicted
 predicted_network(fit, term = "Achiever", value = "High")
 ```
 
-`predicted_network()` sets `Achiever` to `High` in every transition, keeps `progress` as observed, and averages the predicted probabilities into a `tna` model. Leaving `discuss`, the predicted probability of `consensus` is `0.42`, matching the `High` column in `summary(effects)` (compared with `0.32` in the model without covariates).
+`predicted_network()` sets `Achiever` to High in every transition and averages the predicted probabilities, with `progress` as observed. The result is a `tna` model whose weights are these probabilities. From discuss, the predicted probability of consensus is 0.42, the value for high achievers in the table of effects; in the network without covariates it is 0.32.
 
-Calling `plot()` on the fitted regression object draws the predicted network at every level of a categorical covariate:
+The `plot()` method of the fitted model draws the predicted network at every level of a categorical covariate.
 
 ```{r}
-#| label: fig-predicted-achiever
+#| label: fig-predicted
 #| fig-cap: "Predicted transition networks of high and low achievers"
+#| fig-width: 12
+#| fig-height: 6
 plot(fit, term = "Achiever")
 ```
 
-## Inspecting the Regression Coefficients
+## The Coefficients
 
-While probability differences are usually the clearest scale for substantive interpretation, `coef_table()` reports the multinomial logit coefficients, clustered standard errors, 95% Wald intervals, odds ratios, and p-values:
+Which coefficients of the model differ from zero?
 
 ```{r}
-#| label: coef-table
+#| label: coefficients
 coefficients <- coef_table(
   fit,
   baseline = "common",
@@ -258,42 +233,41 @@ coefficients <- coef_table(
 coefficients
 ```
 
-Because the model was fitted with `actor = "Group"`, standard errors are clustered by group (Liang & Zeger, 1986). Here each destination is compared against the most common next state of its origin state (`baseline = "common"`), transitions occurring fewer than 50 times are omitted (`min_count = 50`), p-values are Holm-adjusted across all tested coefficients (`adjust = "holm"`), and rows with an adjusted p-value below `0.05` are kept (`significant = TRUE`).
+`coef_table()` returns one row per coefficient with its standard error, 95% interval, odds ratio and p-value. The model was fitted with `actor = "Group"`, so the standard errors are clustered by group (Liang & Zeger, 1986). Here each next state is compared with the most common next state of its origin state (`baseline = "common"`), the coefficients of transitions that occur fewer than 50 times are left out, the p-values are corrected over all coefficients with the method of Holm, and the rows with a corrected p-value below 0.05 are kept.
 
-All 19 surviving coefficients belong to `AchieverLow`; no `progress` slope has a Holm-adjusted p-value below `0.05`.
+The table holds 19 coefficients, all of `AchieverLow`; no slope of `progress` has a corrected p-value below 0.05. An estimate is the difference between low and high achievers in the log odds of moving to the next state against moving to the baseline. From discuss, the most common next state and so the baseline is consensus (0.32 in the network without covariates). The coefficient for adapt is 2.29, an odds ratio of 9.92: the odds of moving from discuss to adapt against moving to consensus are about ten times as high for low achievers. The odds ratio joins two differences that the table of effects gives separately, a probability of adapt of 0.12 against 0.02 and a probability of consensus of 0.21 against 0.42.
 
-### Why Baseline Choice Matters
-
-Comparing log-odds coefficients against `summary(effects)` highlights how baseline categories shape odds ratios:
-
-* Leaving `discuss`, the most common destination—and therefore the baseline—is `consensus` (`0.32` overall). For `adapt`, the `AchieverLow` estimate is `2.29` (odds ratio `9.92`): the odds of moving from `discuss` to `adapt` rather than `consensus` are roughly ten times as high for low achievers. That single odds ratio combines two shifts that `transition_effects()` separates: `adapt` rises (`0.12` versus `0.02`) while `consensus` drops (`0.21` versus `0.42`).
-* Every coefficient in the `discuss` block shares that same `consensus` baseline. For `coregulate`, the coefficient is `0.97` (odds ratio `2.64`), even though the predicted probability of `discuss` $\to$ `coregulate` barely changes (`0.10` for low achievers versus `0.07` for high achievers). Most of that `2.64` odds ratio reflects the baseline `consensus` probability being half as large among low achievers.
-
-Plotting the `coef_table()` object displays every filtered estimate and its 95% interval in one panel per origin state, with a dotted reference line at `0`:
+Every coefficient of a block is relative to the same baseline. From discuss, the coefficient for coregulate is 0.97, an odds ratio of 2.64, while the predicted probabilities of discuss → coregulate are 0.10 for low and 0.07 for high achievers. Most of this odds ratio reflects the baseline, whose probability is half as large for low achievers.
 
 ```{r}
 #| label: fig-coefficients
 #| fig-cap: "Coefficients with 95% intervals, one panel per origin state"
+#| fig-width: 9
+#| fig-height: 8
 plot(coefficients)
 ```
 
-## Tracing a Numeric Covariate Over Time: `progress`
+The figure draws every estimate of the table with its interval, in one panel per origin state. The dotted line marks 0.
 
-How do transition probabilities change from the start of a sequence to the end? `transition_curve()` predicts every transition probability across a grid of `progress` values (keeping `Achiever` as observed) and computes 95% intervals from 200 group resamples:
+## A Numeric Covariate: Progress
+
+How do the transition probabilities change from the start to the end of a sequence?
 
 ```{r}
-#| label: progress-curve
+#| label: curve
 set.seed(2026)
 curve <- transition_curve(fit, term = "progress", iter = 200)
 head(summary(curve), n = 10)
 ```
 
-`summary(curve)` compares probabilities between `progress = 0.2` and `progress = 1` across all 78 observed transitions, sorted by magnitude of change. Only 4 of the 78 transitions have an interval of the change that excludes zero. The largest point change is `adapt` $\to$ `cohesion` (`0.25` to `0.30`), whose interval spans `-0.05` to `0.16`. Among the ten largest shifts, only `monitor` $\to$ `cohesion` excludes zero, rising from `0.04` to `0.08` (`0.01` to `0.08`). Because no transition changes by more than `0.06`, these students' transition probabilities remain close to constant across a sequence.
+`transition_curve()` predicts every transition probability at several values of `progress`, with `Achiever` as observed, and takes intervals from 200 resamples of groups. `summary()` gives the change of each transition from the smallest to the largest value, sorted by its size.
 
-Because `progress` enters linearly on the log-odds scale, each curve forms a smooth trend across the range:
+The probabilities are compared between `progress` 0.2 and 1. Of the 78 transitions, 4 have an interval of the change that excludes zero. The largest change is adapt → cohesion, from 0.25 to 0.30, with an interval from −0.05 to 0.16. Among the ten largest changes, monitor → cohesion alone has an interval that excludes zero: it rises from 0.04 to 0.08 (0.01 to 0.08). No transition changes by more than 0.06, so the transition probabilities of these students stay close to constant over the course of a sequence.
+
+`progress` enters the model linearly on the log-odds scale, so every curve is a smooth trend over the range.
 
 ```{r}
-#| label: fig-curve
+#| label: fig-curve-lines
 #| fig-cap: "The four transitions that change most along progress, with 95% bands"
 plot(curve)
 ```
@@ -304,7 +278,7 @@ plot(curve)
 plot(curve, type = "panels")
 ```
 
-With `type = "composition"`, all outgoing transitions from a chosen origin state are drawn as stacked areas summing to `1`:
+With `type = "composition"`, the departures of an origin state are drawn as stacked areas that sum to one.
 
 ```{r}
 #| label: fig-curve-composition
@@ -312,12 +286,12 @@ With `type = "composition"`, all outgoing transitions from a chosen origin state
 plot(curve, type = "composition", from = "monitor")
 ```
 
-## Separating Between-Group and Within-Group Effects
+## Between and Within Actors
 
-A numeric covariate that varies within an actor blends two distinct comparisons: actors with a higher average value against actors with a lower average value, and a given actor at a higher value against that same actor at a lower value. Passing `within_between` separates the two (Bell & Jones, 2015; Curran & Bauer, 2011):
+A numeric covariate that varies within an actor holds two comparisons: actors with a higher average against actors with a lower one, and an actor at a higher value against the same actor at a lower one. `within_between` separates them (Bell & Jones, 2015; Curran & Bauer, 2011).
 
 ```{r}
-#| label: fit-within-between
+#| label: within-between
 split <- rtna(
   model,
   covariates = c("Achiever", "progress"),
@@ -327,35 +301,27 @@ split <- rtna(
 split
 ```
 
-`progress` is replaced by two terms:
-
-* `progress_between`: the group's mean `progress` across its transitions leaving that origin state.
-* `progress_within`: the deviation of each transition from that group mean.
-
-Calling `transition_effects()` without specifying `term` evaluates every covariate in the model, contrasting numeric covariates at their 75th percentile (`p75`) against their 25th percentile (`p25`):
+The covariate `progress` is replaced by two. `progress_between` is the mean of `progress` over the group's transitions from the origin state, and `progress_within` is the deviation of a transition from that mean. Each has its own slope, and each is read with `transition_effects()` under its new name.
 
 ```{r}
-#| label: effects-within-between
+#| label: within-between-effects
 set.seed(2026)
 split_effects <- transition_effects(split, iter = 200)
 summary(split_effects, term = c("progress_between", "progress_within"))
 ```
 
-For `progress_between`, the quartile contrast compares a mean progress of `0.578` against `0.503`; groups differ very little in average progress. Three intervals exclude zero, all with differences of `0.02` or smaller (`plan` $\to$ `plan`, `synthesis` $\to$ `consensus`, and `synthesis` $\to$ `plan`). For `progress_within`—shifts around a group's own mean—no interval excludes zero.
+Without `term`, `transition_effects()` reports every covariate of the model, a numeric one at its 75th against its 25th percentile.
 
-## Handling Rare Transitions: Estimators
+For `progress_between`, the contrast is between a mean progress of 0.578 and one of 0.503, the quartiles over the transitions; the groups differ little in it. Three intervals exclude zero, and the differences are 0.02 or smaller: plan → plan (0.36 and 0.38), synthesis → consensus (0.46 and 0.48) and synthesis → plan (0.08 and 0.07). For `progress_within`, the change of a group's transitions around its own mean, no interval excludes zero.
 
-Standard maximum likelihood has no finite estimate when a destination state never occurs at some covariate value, a condition known as separation (Albert & Anderson, 1984). The `estimator` argument controls how origin-state models are estimated:
+## Estimators
 
-* **`"auto"` (default):** Fits every origin state by maximum likelihood first, then refits with a penalty whenever estimation fails to converge, a coefficient exceeds `10` in absolute value, or its standard error exceeds `10` (for a numeric covariate, per standard deviation).
-* **`"penalized"`:** Applies the penalty—a normal prior with mean `0` and standard deviation `5` on every coefficient—to all origin states.
-* **`"firth"`:** Uses Firth's (1993) bias reduction for the multinomial logit (Kosmidis & Firth, 2011) via `brglm2::brmultinom()`.
-* **`"multinom"`:** Uses unpenalized maximum likelihood via `nnet::multinom()` for every origin state.
+Maximum likelihood has no finite estimate when a next state never occurs at some value of a covariate (Albert & Anderson, 1984). The argument `estimator` sets how the coefficients are estimated.
 
-Let us compare all four estimators with `Achiever` as the sole covariate:
+With `"auto"`, the default, every state is fitted by maximum likelihood and fitted again with a penalty where the estimation does not converge, a coefficient exceeds 10 in absolute value, or its standard error exceeds 10 (for a numeric covariate, per standard deviation). With `"penalized"`, the penalty is used for every state; it is a normal prior with mean 0 and standard deviation 5 on every coefficient. With `"firth"`, the estimates have the bias reduction of Firth (1993) for the multinomial logit (Kosmidis & Firth, 2011), from `brglm2::brmultinom()`. With `"multinom"`, every state is fitted by maximum likelihood, from `nnet::multinom()`. The four are fitted here with `Achiever` as the only covariate.
 
 ```{r}
-#| label: fit-estimators
+#| label: estimators
 auto <- rtna(model, covariates = "Achiever", actor = "Group")
 penalized <- rtna(model, covariates = "Achiever", actor = "Group", estimator = "penalized")
 firth <- rtna(model, covariates = "Achiever", actor = "Group", estimator = "firth")
@@ -363,33 +329,31 @@ multinom <- rtna(model, covariates = "Achiever", actor = "Group", estimator = "m
 summary(auto)
 ```
 
-With `"auto"`, five origin states use maximum likelihood and four use the penalty (`adapt`, `cohesion`, `emotion`, and `synthesis`). Inspecting the first six rows of `coef_table()`—the transitions leaving `adapt` against baseline `cohesion`—shows why `"auto"` intervened on `adapt`:
+With `"auto"`, five states were fitted by maximum likelihood and four with the penalty: adapt, cohesion, emotion and synthesis. The first coefficients of the other three fits are those of adapt, each against cohesion, the first next state observed after adapt.
 
 ```{r}
-#| label: coef-multinom
+#| label: estimators-multinom
 head(coef_table(multinom))
 ```
 
 ```{r}
-#| label: coef-penalized
+#| label: estimators-penalized
 head(coef_table(penalized))
 ```
 
 ```{r}
-#| label: coef-firth
+#| label: estimators-firth
 head(coef_table(firth))
 ```
 
-High achievers rarely move from `adapt` to `coregulate` (predicted probability `0.002`). Under unpenalized maximum likelihood (`multinom`), that sparse cell drives the log-odds estimate to `14.46` with a standard error of `692.54` and an odds ratio near `1.9` million. Penalized estimation gives `2.58` (SE `1.66`) and Firth bias reduction gives `2.13` (SE `1.47`), while the remaining five coefficients differ by at most `0.13` across all three estimators.
+Under maximum likelihood, the coefficient of adapt → coregulate is 14.46 with a standard error of 692.54 and an odds ratio of about 1.9 million. High achievers almost never make this move: its probability in their predicted network above is 0.002. The penalty gives 2.58 (standard error 1.66) and the bias reduction 2.13 (1.47). The other five coefficients differ by at most 0.13 between the three estimators.
 
-## Comparing Models by Cross-Validation
+## Comparing Models
 
-Which covariates improve transition predictions for new groups left out of model fitting? `transition_cv()` divides the 200 groups at random into 10 folds, fits each candidate model on nine folds, and scores predictions on the held-out groups (Roberts et al., 2017).
-
-Predictive accuracy is measured by **log loss**—the mean of minus the natural log of the probability assigned to the next state that actually occurred—so smaller values indicate closer predictions. `difference` compares each model's log loss against the first model, accompanied by a 95% interval from 2,000 group resamples:
+Which covariates help to predict the transitions of groups that the model has not seen?
 
 ```{r}
-#| label: cv-covariates
+#| label: cv
 set.seed(2026)
 transition_cv(
   plain = plain,
@@ -400,13 +364,11 @@ transition_cv(
 )
 ```
 
-* The covariate-free network (`plain`, 69 parameters) has a log loss of `1.674`.
-* Adding `Achiever` (`achiever`, 138 parameters) lowers log loss to `1.658`, a difference of `-0.016` (`-0.018` to `-0.014`).
-* Adding both `Achiever` and `progress` (`both`, 207 parameters) adds 69 extra parameters and yields a log loss of `1.660` (versus `1.658` for `Achiever` alone).
+`transition_cv()` divides the 200 groups at random into 10 folds, fits every model on nine of them and predicts the transitions of the groups left out (Roberts et al., 2017). The log loss is the mean of minus the log of the probability that a model gave to the next state that occurred; lower values are closer predictions. The column `difference` is the log loss minus that of the first model, with an interval from 2000 resamples of groups and their losses.
 
-Achievement level improves out-of-sample prediction for new groups, whereas `progress` adds no predictive gain, matching the flat probability curves seen earlier.
+The model without covariates has a log loss of 1.674. With `Achiever` it is 1.658, a difference of −0.016 with an interval from −0.018 to −0.014. With `Achiever` and `progress` it is 1.660, a difference of −0.015 (−0.017 to −0.012) from the model without covariates; `progress` adds 69 coefficients (207 against 138), and the log loss is 1.660 against 1.658. The achievement level improves the prediction of the transitions of new groups, and progress adds nothing to it, in line with the small changes along the curve.
 
-We can run the same cross-validation check across the four estimators:
+The same call compares the four estimators.
 
 ```{r}
 #| label: cv-estimators
@@ -421,45 +383,41 @@ transition_cv(
 )
 ```
 
-All four estimators yield a log loss of `1.658`, with differences from `"auto"` smaller than `0.0002` in magnitude and intervals that all include zero. Under `"multinom"`, one transition in a held-out group received a predicted probability below machine epsilon and was raised to that floor (`floored = 1`). Overall, the estimators diverge on poorly supported log-odds coefficients where separation occurs, yet agree closely in their predicted probabilities.
+The four estimators have a log loss of 1.658, the differences from `"auto"` are below 0.0002 in absolute value, and every interval includes zero. Under `"multinom"`, one transition of a group left out had a predicted probability below `epsilon` and was raised to it (`floored` is 1). The estimators differ in the coefficients of the states where maximum likelihood has no finite estimate and agree in their predictions.
 
-## Quick Reference: Which Function Answers Which Question?
+## When to Use Which
 
 | Question | Call | Result |
 |---|---|---|
-| Which table is fitted? | `transition_data(model)` | One row per observed transition |
-| Do the transitions depend on covariates? | `rtna(model, covariates = ..., actor = ...)` | One multinomial logit per origin state |
-| How much data and which estimator back each origin state? | `summary(fit)` | One row per origin state |
-| How much does a transition probability differ between two values? | `transition_effects(fit, term = ..., values = ...)` | Difference, ratio, and interval per transition |
-| What is the network at one value of a covariate? | `predicted_network(fit, term = ..., value = ...)` | A `tna` model |
-| How does a probability move along a numeric covariate? | `transition_curve(fit, term = ...)` | Probability and interval per transition and value |
-| Does a numeric covariate act between actors or within them? | `rtna(..., within_between = ...)` | Two slopes (`_between` and `_within`) per covariate |
-| What are the coefficients, standard errors, and tests? | `coef_table(fit)` | One row per regression coefficient |
-| Which model predicts new actors better? | `transition_cv(model_1, model_2)` | Out-of-fold log loss per model |
+| Which table is fitted? | `transition_data(model)` | one row per transition |
+| Do the transitions depend on covariates? | `rtna(model, covariates = , actor = )` | one multinomial logit per origin state |
+| How much data and which estimator is behind each origin state? | `summary(fit)` | one row per origin state |
+| How much does a transition probability differ between two values? | `transition_effects(fit, term = , values = )` | difference, ratio and interval per transition |
+| What is the network at one value of a covariate? | `predicted_network(fit, term = , value = )` | a `tna` model |
+| How does a probability move along a numeric covariate? | `transition_curve(fit, term = )` | probability and interval per transition and value |
+| Does a numeric covariate act between actors or within them? | `rtna(..., within_between = )` | two slopes per covariate |
+| What are the coefficients, standard errors and tests? | `coef_table(fit)` | one row per coefficient |
+| Which model predicts new actors better? | `transition_cv(model_1, model_2)` | log loss per model |
 
-In practice:
+`transition_effects()` and `transition_curve()` are on the scale of the network and are the starting point for interpretation; `coef_table()` reports the model in full. `estimator = "auto"` applies the penalty only where maximum likelihood fails, `"penalized"` and `"firth"` treat all states alike, and `"multinom"` applies no penalty. `transition_cv()` compares models on actors left out of the fit, where `AIC()` and `BIC()` compare them on the data they were fitted to.
 
-* Start substantive interpretation with `transition_effects()` and `transition_curve()` on the probability scale, and use `coef_table()` to report the full regression parameterization.
-* `estimator = "auto"` applies penalization only to origin states where maximum likelihood runs into separation, `"penalized"` and `"firth"` treat all origin states alike, and `"multinom"` applies no penalty.
-* `transition_cv()` compares models on actors left out of the fit, whereas `AIC()` and `BIC()` compare models on the sample to which they were fitted.
-
-## References
+## References {.unnumbered}
 
 - Agresti, A. (2013). *Categorical data analysis* (3rd ed.). Wiley.
-- Albert, A., & Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. *Biometrika*, 71(1), 1–10. <https://doi.org/10.1093/biomet/71.1.1>
-- Bell, A., & Jones, K. (2015). Explaining fixed effects: Random effects modeling of time-series cross-sectional and panel data. *Political Science Research and Methods*, 3(1), 133–153. <https://doi.org/10.1017/psrm.2014.7>
-- Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *The Review of Economics and Statistics*, 90(3), 414–427. <https://doi.org/10.1162/rest.90.3.414>
-- Curran, P. J., & Bauer, D. J. (2011). The disaggregation of within-person and between-person effects in longitudinal models of change. *Annual Review of Psychology*, 62, 583–619. <https://doi.org/10.1146/annurev.psych.093008.100356>
+- Albert, A., & Anderson, J. A. (1984). On the existence of maximum likelihood estimates in logistic regression models. *Biometrika*, *71*(1), 1–10. <https://doi.org/10.1093/biomet/71.1.1>
+- Bell, A., & Jones, K. (2015). Explaining fixed effects: Random effects modeling of time-series cross-sectional and panel data. *Political Science Research and Methods*, *3*(1), 133–153. <https://doi.org/10.1017/psrm.2014.7>
+- Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *The Review of Economics and Statistics*, *90*(3), 414–427. <https://doi.org/10.1162/rest.90.3.414>
+- Curran, P. J., & Bauer, D. J. (2011). The disaggregation of within-person and between-person effects in longitudinal models of change. *Annual Review of Psychology*, *62*, 583–619. <https://doi.org/10.1146/annurev.psych.093008.100356>
 - Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge University Press. <https://doi.org/10.1017/CBO9780511802843>
 - Efron, B., & Tibshirani, R. J. (1994). *An introduction to the bootstrap*. Chapman & Hall/CRC. <https://doi.org/10.1201/9780429246593>
-- Firth, D. (1993). Bias reduction of maximum likelihood estimates. *Biometrika*, 80(1), 27–38. <https://doi.org/10.1093/biomet/80.1.27>
-- Kosmidis, I., & Firth, D. (2011). Multinomial logit bias reduction via the Poisson log-linear model. *Biometrika*, 98(3), 755–759. <https://doi.org/10.1093/biomet/asr026>
-- Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. *Biometrika*, 73(1), 13–22. <https://doi.org/10.1093/biomet/73.1.13>
-- Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, 40(8), 913–929. <https://doi.org/10.1111/ecog.02881>
-- Robins, J. (1986). A new approach to causal inference in mortality studies with a sustained exposure period. *Mathematical Modelling*, 7(9–12), 1393–1512. <https://doi.org/10.1016/0270-0255(86)90088-6>
+- Firth, D. (1993). Bias reduction of maximum likelihood estimates. *Biometrika*, *80*(1), 27–38. <https://doi.org/10.1093/biomet/80.1.27>
+- Kosmidis, I., & Firth, D. (2011). Multinomial logit bias reduction via the Poisson log-linear model. *Biometrika*, *98*(3), 755–759. <https://doi.org/10.1093/biomet/asr026>
+- Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. *Biometrika*, *73*(1), 13–22. <https://doi.org/10.1093/biomet/73.1.13>
+- Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, *40*(8), 913–929. <https://doi.org/10.1111/ecog.02881>
+- Robins, J. (1986). A new approach to causal inference in mortality studies with a sustained exposure period. *Mathematical Modelling*, *7*(9–12), 1393–1512. <https://doi.org/10.1016/0270-0255(86)90088-6>
 - Saqr, M., López-Pernas, S., & Misiejuk, K. (2026a). *Dynalytics: The birth of a framework for rigorous analytics of dynamical systems* [Preprint]. SSRN. <https://doi.org/10.2139/ssrn.6832584>
 - Saqr, M., López-Pernas, S., & Misiejuk, K. (2026b). Nestimate: An R package for dynamic, probabilistic, and high order network analysis. *Applied Psychological Measurement*. <https://doi.org/10.1177/01466216261472019>
 - Saqr, M., López-Pernas, S., Oliveira, E. A., & Misiejuk, K. (2026). *Regression transition network analysis (RTNA) for modelling covariate effects and longitudinal process dynamics* [Preprint]. ResearchGate. <https://www.researchgate.net/publication/419129448>
-- Saqr, M., López-Pernas, S., Törmänen, T., Kaliisa, R., Misiejuk, K., & Tikka, S. (2025). Transition network analysis: A novel framework for modeling, visualizing, and identifying the temporal patterns of learners and learning processes. In *Proceedings of the 15th International Learning Analytics and Knowledge Conference (LAK ’25)* (pp. 351–361). ACM. <https://doi.org/10.1145/3706468.3706513>
-- Storey, J. D. (2002). A direct approach to false discovery rates. *Journal of the Royal Statistical Society Series B: Statistical Methodology*, 64(3), 479–498. <https://doi.org/10.1111/1467-9868.00346>
-- Tikka, S., López-Pernas, S., & Saqr, M. (2025). tna: An R package for transition network analysis. *Applied Psychological Measurement*, 49(6), 326–328. <https://doi.org/10.1177/01466216251348840>
+- Saqr, M., López-Pernas, S., Törmänen, T., Kaliisa, R., Misiejuk, K., & Tikka, S. (2025). Transition network analysis: A novel framework for modeling, visualizing, and identifying the temporal patterns of learners and learning processes. In *Proceedings of the 15th International Learning Analytics and Knowledge Conference (LAK '25)* (pp. 351–361). ACM. <https://doi.org/10.1145/3706468.3706513>
+- Storey, J. D. (2002). A direct approach to false discovery rates. *Journal of the Royal Statistical Society Series B: Statistical Methodology*, *64*(3), 479–498. <https://doi.org/10.1111/1467-9868.00346>
+- Tikka, S., López-Pernas, S., & Saqr, M. (2025). tna: An R package for transition network analysis. *Applied Psychological Measurement*, *49*(6), 326–328. <https://doi.org/10.1177/01466216251348840>
