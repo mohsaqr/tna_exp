@@ -46,9 +46,12 @@ This tutorial follows the work in which RTNA was introduced (Saqr, López-Pernas
 
 ### Installation
 
+Transition regression is part of the development version of `tna` (1.6.0), which we install from GitHub.
+
 ```{r}
 #| eval: false
-install.packages("tna")
+# install.packages("devtools")
+devtools::install_github("sonsoleslp/tna")
 ```
 
 In addition to `tna`, the models in this tutorial are fitted with the `nnet` package, and with the `brglm2` package when we request the estimator `"firth"`.
@@ -360,16 +363,16 @@ The four estimators have a log loss between 1.6584 and 1.6586, the differences f
 | Question | Call | Result |
 |---|---|---|
 | Which table is fitted? | `transition_data(model)` | one row per transition |
-| Do the transitions depend on covariates? | `rtna(model, covariates = , actor = )` | one multinomial logit per origin state |
+| Do the transitions depend on covariates? | `rtna(model, covariates = )` | one multinomial logit per origin state |
 | How much data and which estimator is behind each origin state? | `summary(fit)` | one row per origin state |
 | How much does a transition probability differ between two values? | `transition_effects(fit, term = , values = )` | difference, ratio and interval per transition |
 | What is the network at one value of a covariate? | `predicted_network(fit, term = , value = )` | a `tna` model |
 | How does a probability move along a numeric covariate? | `transition_curve(fit, term = )` | probability and interval per transition and value |
 | Does a numeric covariate act between actors or within them? | `rtna(..., within_between = )` | two slopes per covariate |
 | What are the coefficients, standard errors and tests? | `coef_table(fit)` | one row per coefficient |
-| Which model predicts new actors better? | `transition_cv(model_1, model_2)` | log loss per model |
+| Which model predicts sequences left out of the fit better? | `transition_cv(model_1, model_2)` | log loss per model |
 
-In practice, we start the interpretation with `transition_effects()` and `transition_curve()`, which are on the scale of the network, and we report the model in full with `coef_table()`. With `estimator = "auto"`, the penalty is applied only where maximum likelihood fails, `"penalized"` and `"firth"` treat all states alike, and `"multinom"` fits every state by maximum likelihood. To compare models on actors left out of the fit, we use `transition_cv()`, whereas `AIC()` and `BIC()` compare them on the data they were fitted to.
+In practice, we start the interpretation with `transition_effects()` and `transition_curve()`, which are on the scale of the network, and we report the model in full with `coef_table()`. With `estimator = "auto"`, the penalty is applied only where maximum likelihood fails, `"penalized"` and `"firth"` treat all states alike, and `"multinom"` fits every state by maximum likelihood. To compare models on sequences left out of the fit, we use `transition_cv()`, whereas `AIC()` and `BIC()` compare them on the data they were fitted to.
 
 ## References {.unnumbered}
 
